@@ -172,9 +172,9 @@ body.land .pl5{display:flex}
 /* App-Rahmen (statt iPhone-Attrappe) */
 html,body{background:#0b1626;color:#fff;overscroll-behavior:none}
 body{transition:background .3s}
-#app{position:fixed;top:0;bottom:0;left:0;right:0;margin:0 auto;max-width:520px;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#app{position:fixed;top:0;bottom:0;left:0;right:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #app::-webkit-scrollbar{display:none}
-.scr{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.scr{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 body.land .lw{display:block;position:fixed;inset:0;z-index:30;overflow-y:auto;background:var(--sky);padding:0 max(14px,env(safe-area-inset-right)) 16px max(14px,env(safe-area-inset-left))}
 body.land .lw .five{height:270px}
 @media(min-width:1100px){body.land .lw .five{height:300px}}
@@ -187,6 +187,23 @@ body.land .lw .five{height:270px}
 .rf.on{opacity:.8}
 .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid #0a84ff;box-shadow:0 0 0 6px rgba(255,255,255,.25)}
 .pinl{position:absolute;left:50%;top:50%;transform:translate(-50%,-32px);font-weight:700;font-size:14px;white-space:nowrap;text-shadow:0 0 3px #1b2330,0 0 3px #1b2330,0 0 6px #1b2330}
+@media(min-width:521px){.scr{background:none}}
+.desk{min-height:100%;padding:0 max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
+.dh{margin:0 -16px;padding:8px 16px;gap:10px}
+.dh .sp,.lwt .sp{flex:1}
+.dsearch{margin:0;height:34px;width:240px;flex:none}
+.dleg{margin:0;flex-wrap:nowrap}
+.rot.on{background:#fff;color:#11284a}
+.dres{background:rgba(8,18,34,.85);border-radius:14px;padding:4px 12px;margin-top:8px;max-width:520px}
+.dnote{font-size:14px;opacity:.8;margin:10px 4px 0;display:flex;align-items:center}
+.desk .lwi{padding:8px 8px 6px}
+.desk .lwt{gap:8px}
+.drw{display:flex;gap:12px;align-items:stretch}
+.desk .five{height:270px;flex:1 1 0;min-height:0}
+@media(min-height:900px){.desk .five{height:320px}}
+.drw .card{flex:0 0 400px;margin:0;align-self:flex-start}
+.desk .warn{max-width:520px}
+.desk .note{margin-top:14px}
 .attr{font-size:11px;opacity:.55;margin:6px 0 0}
 .attr a{color:inherit}
 .err{background:rgba(255,69,58,.85);border-radius:12px;padding:8px 12px;font-size:14px;margin:0 0 10px}
@@ -302,7 +319,7 @@ const ICON={
   pause:'<svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="2" y="1" width="4" height="16" rx="1" fill="#fff"/><rect x="10" y="1" width="4" height="16" rx="1" fill="#fff"/></svg>',
   grip:'<svg width="22" height="16" viewBox="0 0 22 16" aria-hidden="true"><g stroke="#fff" stroke-width="2.2" stroke-linecap="round"><line x1="2" y1="2" x2="20" y2="2"/><line x1="2" y1="8" x2="20" y2="8"/><line x1="2" y1="14" x2="20" y2="14"/></g></svg>'
 };
-function placeById(id){if(id==='here')return home;return favs.find(f=>f.id===id)||state.hits.find(f=>f.id===id)||(state.city&&state.city.id===id?state.city:null)}
+function placeById(id){if(id==='here')return home;return favs.find(f=>f.id===id)||(state.extra&&state.extra.id===id?state.extra:null)||state.hits.find(f=>f.id===id)||(state.city&&state.city.id===id?state.city:null)}
 
 /* ---------- Übersicht ---------- */
 const gripH=p=>state.edit&&p.id!=='here'?`<button class="grip" data-c="${esc(p.id)}" aria-label="${esc(p.n)} verschieben (Pfeiltasten)">${ICON.grip}</button>`:'';
@@ -358,6 +375,7 @@ function vList(){
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
     <label class="search">${ICON.mag}<input id="q" type="search" placeholder="Stadt oder Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label>
     <div id="res">${state.q.trim()?results():favCards()}</div>
+    ${!state.edit&&(home||favs[0])?vLand(home||favs[0]):''}
   </div>`;
 }
 
@@ -381,15 +399,43 @@ function vCity(){
       <div class="fleg"><span style="--c:#4cd964" class="ln">Temperatur</span><span style="--c:#2f7dff">Niederschlag</span><span style="--c:#ffcc00">Sonnenschein</span></div>
     </div>
     ${vLand(c)}
-    <div class="card"><h3>Regenradar <span>letzte 2 Stunden</span></h3>
+    ${radarCard()}
+  </div>`;
+}
+
+function radarCard(){return `    <div class="card"><h3>Regenradar <span>letzte 2 Stunden</span></h3>
       <div class="radar" id="radar"><div class="rin" id="rad"></div></div>
       <div class="rctl"><button class="play" id="play" data-a="play" aria-label="Radar abspielen">${ICON.play}</button><input id="hr" type="range" min="0" max="0" step="1" value="0" aria-label="Zeitpunkt"><span class="hl" id="hl">--:--</span></div>
       <p class="ri" id="ri">Radar wird geladen …</p>
       <div class="leg"><span>leicht</span><i></i><span>stark</span></div>
       <p class="attr">Radar © <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> · Karte © <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, HERE, Garmin, © OpenStreetMap · Wetter: Open-Meteo</p>
     </div>
+`}
+
+/* ---------- PC: Querformat ---------- */
+const deskMQ=matchMedia('(min-width:900px) and (min-height:450px)');
+const isDesk=()=>deskMQ.matches;
+function homeMsg(){return homeSt==='denied'?'Mein Standort: nicht erlaubt. Mac: Systemeinstellungen › Datenschutz › Ortungsdienste für den Browser einschalten. Windows: Einstellungen › Datenschutz › Position.':homeSt==='wait'?'Mein Standort wird ermittelt …':'Mein Standort ist zurzeit nicht verfügbar.'}
+function dRow(p,k,isExtra){
+  const n=now(p),isHome=p.id==='here',open=state.radarId===p.id;
+  return `<div class="lwi drow2" data-c="${esc(p.id)}"><div class="lwt">${isHome?ICON.loc+'Mein Standort · ':''}${esc(pname(p))} ${n?`${ico(n.cur.code,n.night,20)} ${pad(n.W.L.h)}:${pad(n.W.L.m)} · ${n.cur.t}° ${txt(n.cur.code,n.night)}`:'· lädt …'}<span class="sp"></span>${isExtra?`<button class="rot" data-a="dfav" data-c="${esc(p.id)}">☆ Als Favorit speichern</button><button class="rot" data-a="dclose">Schliessen</button>`:''}<button class="rot${open?' on':''}" data-a="dradar" data-c="${esc(p.id)}">${open?'Radar ausblenden':'Radar'}</button></div>
+    <div class="drw"><div class="five" data-c="${esc(p.id)}" data-k="d${k}"></div>${open?radarCard():''}</div></div>`;
+}
+function vDesk(){
+  const ex=state.extra&&!isFav(state.extra)&&state.extra.id!=='here'?state.extra:null;
+  const rows=(ex?[ex]:[]).concat(home?[home]:[]).concat(favs);
+  return `<div class="desk" style="--sky:${listSky()}">
+    <div class="lwh dh"><span class="ttl">Wetter 137</span><label class="search dsearch">${ICON.mag}<input id="q" type="search" placeholder="Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label><span class="pleg dleg">${PLEG}</span><span class="sp"></span><button class="rot" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button>${favs.length?'<button class="rot" data-a="edit">Bearbeiten</button>':''}</div>
+    <div class="dres" id="res"${state.q.trim()?'':' hidden'}>${state.q.trim()?results():''}</div>
+    <p class="warn" id="warn" hidden>Maximal ${MAXF} Favoriten. Entferne zuerst einen Ort.</p>
+    ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
+    ${home?'':`<p class="dnote">${ICON.loc}${esc(homeMsg())}</p>`}
+    ${rows.map((p,k)=>dRow(p,k,p===ex)).join('')}
+    ${favs.length?'':'<p class="empty">Noch keine Favoriten. Suche oben nach einem Ort und speichere ihn als Favorit.</p>'}
+    ${footNote()}
   </div>`;
 }
+try{deskMQ.addEventListener('change',()=>{if(state.view==='city'&&isDesk())state.view='list';render()})}catch(e){}
 
 /* ---------- Graph (wie Prototyp) ---------- */
 function drawFive(){app.querySelectorAll('.five').forEach(drawGraph)}
@@ -477,18 +523,21 @@ function togglePlay(){if(timer){stopPlay();return}if(!RV||!RV.frames.length)retu
 /* ---------- Ablauf ---------- */
 function render(anim){
   stopPlay();roFive.disconnect();roRadar.disconnect();if(state.view!=='city')document.body.classList.remove('land');
-  app.innerHTML=state.view==='list'?vList():vCity();
+  const desk=state.view==='list'&&isDesk()&&!state.edit;state.desk=desk;const st=app.scrollTop;
+  app.innerHTML=desk?vDesk():state.view==='list'?vList():vCity();
   document.body.style.background=getComputedStyle(app.firstElementChild).getPropertyValue('--sky')||'';
-  if(anim){app.firstElementChild.classList.add('in');app.scrollTop=0}
+  if(anim){app.firstElementChild.classList.add('in');app.scrollTop=0}else app.scrollTop=st;
+  if(state.view==='list'&&!desk&&!state.edit)app.querySelectorAll('.lw .five').forEach(f=>{roFive.observe(f);bindGraph(f)});
+  if(desk){app.querySelectorAll('.five').forEach(f=>{roFive.observe(f);bindGraph(f)});const r=$('#radar');if(r){roRadar.observe(r);initRadar()}}
   if(state.view==='city'&&!state.cityLoading){app.querySelectorAll('.five').forEach(f=>{roFive.observe(f);bindGraph(f)});setTimeout(scrollLw,80);const r=$('#radar');if(r){roRadar.observe(r);initRadar()}}
 }
 function refreshView(){
   if(drag)return;
+  if(state.desk){if(state.q.trim()||document.activeElement&&document.activeElement.id==='q')return;render();return}
   if(state.view==='list'){
     if(state.edit||state.q.trim()){return}
-    const res=document.getElementById('res');if(!res){render();return}
-    res.innerHTML=favCards();const s=app.querySelector('.scr.list');s.style.setProperty('--sky',listSky());document.body.style.background=listSky();
-    const e=document.getElementById('err');if(!!e!==state.err)render();
+    if(document.activeElement&&document.activeElement.id==='q')return;
+    const lw=app.querySelector('.lw'),ls=lw?lw.scrollTop:0;render();const lw2=app.querySelector('.lw');if(lw2)lw2.scrollTop=ls;
   }else if(state.view==='city'){
     if(state.cityLoading)render();else{drawFive();app.querySelectorAll('.lwi').forEach(it=>{const p=placeById(it.dataset.c),n=p&&now(p),t=it.querySelector('.lwt');if(n&&t&&t.textContent.includes('lädt'))t.innerHTML=(p.id==='here'?ICON.loc+'Mein Standort · ':'')+`${esc(pname(p))} ${ico(n.cur.code,n.night,20)} ${pad(n.W.L.h)}:${pad(n.W.L.m)} · ${n.cur.t}° ${txt(n.cur.code,n.night)}`})}
   }
@@ -520,11 +569,11 @@ function refresh(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
 window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});
-setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastRefresh>15*60e3)refresh();else if(state.view==='list')refreshView()},60e3);
+setInterval(()=>{if(document.visibilityState==='visible'&&Date.now()-lastRefresh>15*60e3)refresh();else if(state.view==='list'&&!(state.desk&&state.radarId))refreshView()},5*60e3);
 
 /* Suche (Open-Meteo Geocoding) */
 let sTimer=null,sSeq=0;
-function showRes(){const r=document.getElementById('res');if(r)r.innerHTML=state.q.trim()?results():favCards()}
+function showRes(){const r=document.getElementById('res');if(!r)return;if(state.desk){r.hidden=!state.q.trim();r.innerHTML=state.q.trim()?results():'';return}r.innerHTML=state.q.trim()?results():favCards()}
 function search(q){
   clearTimeout(sTimer);state.serr=false;
   if(q.trim().length<2){state.hits=[];state.searching=false;showRes();return}
@@ -544,11 +593,15 @@ app.addEventListener('click',e=>{
   const a=b.dataset.a;
   if(a==='unfav'){e.stopPropagation();favs=favs.filter(f=>f.id!==b.dataset.c);saveFavs();if(!favs.length)state.edit=false;render();return}
   if(a==='edit'){state.edit=!state.edit;render();return}
+  if(a==='dradar'){const p=placeById(b.dataset.c);state.radarId=state.radarId===b.dataset.c?null:b.dataset.c;state.city=state.radarId?p:null;render();return}
+  if(a==='dclose'){state.extra=null;render();return}
+  if(a==='dfav'){const c=state.extra;if(!c)return;if(favs.length>=MAXF){const w=$('#warn');w.hidden=false;setTimeout(()=>{w.hidden=true},4000);return}favs=[...favs,{id:c.id,n:c.n,c:c.c||'',lat:c.lat,lon:c.lon}];saveFavs();state.extra=null;render();return}
+  if(a==='open'&&state.desk){const c=placeById(b.dataset.c);if(!c)return;state.extra=isFav(c)||c.id==='here'?null:c;state.q='';render();app.scrollTop=0;const fresh=RAW[c.id]&&Date.now()-RAW[c.id].ts<15*60e3;if(!fresh)loadWx([c]);return}
   if(a==='open'){if(state.edit)return;const c=placeById(b.dataset.c);if(!c)return;const fresh=RAW[c.id]&&Date.now()-RAW[c.id].ts<15*60e3;go('city',{city:c,q:'',sel:null});if(!fresh)loadWx([c]);return}
   if(a==='back'){go('list',{hits:[]});return}
   if(a==='fav'){const c=state.city;if(!isFav(c)&&favs.length>=MAXF){const w=$('#warn');w.hidden=false;clearTimeout(w._t);w._t=setTimeout(()=>{w.hidden=true},4000);return}favs=isFav(c)?favs.filter(x=>x.id!==c.id):[...favs,{id:c.id,n:c.n,c:c.c||'',lat:c.lat,lon:c.lon}];saveFavs();b.innerHTML=ICON.star(isFav(c));b.setAttribute('aria-pressed',isFav(c));return}
   if(a==='play'){togglePlay();return}
-  if(a==='d14'){state.d14=!state.d14;app.querySelectorAll('.b14').forEach(x=>x.textContent=state.d14?'7 Tage':'14 Tage');app.querySelectorAll('.five').forEach(f=>f._sel=null);drawFive();return}
+  if(a==='d14'){state.d14=!state.d14;app.querySelectorAll('[data-a=d14]').forEach(x=>x.textContent=state.d14?'7 Tage':'14 Tage');app.querySelectorAll('.five').forEach(f=>f._sel=null);drawFive();return}
   if(a==='land'){document.body.classList.toggle('land');app.scrollTop=0;setTimeout(()=>{drawFive();scrollLw()},60);return}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('land')){document.body.classList.remove('land');setTimeout(drawFive,60)}});
