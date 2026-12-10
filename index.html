@@ -170,7 +170,7 @@ body.land .pl5{display:flex}
 .hrow.on{background:rgba(255,255,255,.2)}
 .hrow .mmr,.hrow .pp{text-align:right;font-size:14px}
 /* App-Rahmen (statt iPhone-Attrappe) */
-html,body{background:#0b1626;color:#fff;overscroll-behavior:none}
+html,body{background:#0b1626;color:#fff;overscroll-behavior:none;min-height:100%;min-height:100dvh}
 body{transition:background .3s}
 #app{position:fixed;top:0;bottom:0;left:0;right:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #app::-webkit-scrollbar{display:none}
@@ -541,7 +541,7 @@ function render(anim){
   stopPlay();roFive.disconnect();roRadar.disconnect();if(state.view!=='city')document.body.classList.remove('land');
   const desk=state.view==='list'&&isDesk()&&!state.edit;state.desk=desk;const st=app.scrollTop;
   app.innerHTML=desk?vDesk():state.view==='list'?vList():vCity();
-  const skyv=getComputedStyle(app.firstElementChild).getPropertyValue('--sky')||'';document.body.style.background=skyv;
+  const skyv=getComputedStyle(app.firstElementChild).getPropertyValue('--sky')||'';document.body.style.background=skyv;document.documentElement.style.background=skyv;{const m=skyv.match(/#[0-9a-f]{6}/i),tm=document.querySelector('meta[name=theme-color]');if(m&&tm)tm.content=m[0]}
   const lc=state.view==='city'?(state.cityLoading?null:state.city):(!desk&&!state.edit?(home||favs[0]):null);
   landEl.innerHTML=lc?vLand(lc,skyv):'';
   if(anim){app.firstElementChild.classList.add('in');app.scrollTop=0}else app.scrollTop=st;
