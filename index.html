@@ -432,7 +432,7 @@ function vList(){
 function vLand(c,skyv){
   const ps=[home,...favs].filter(Boolean);if(!ps.some(p=>p.id===c.id))ps.unshift(c);
   return `<div class="lw" style="--sky:${skyv||SKY0}"><div class="lwh"><span class="ttl">Weather Ape</span><span class="pleg pl5">${PLEG}</span><button class="rot b14" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button><button class="rot" data-a="land">3 Tage</button></div>
-    ${ps.map((p,k)=>{const n=now(p),isHome=p.id==='here';return `<div class="lwi" data-c="${esc(p.id)}"><div class="lwt">${isHome?ICON.loc+'Mein Standort · ':''}${esc(pname(p))} ${n?`${ico(n.cur.code,n.night,20)} ${pad(n.W.L.h)}:${pad(n.W.L.m)} · ${n.cur.t}° ${txt(n.cur.code,n.night)}`:'· lädt …'}</div><div class="five" data-c="${esc(p.id)}" data-k="${k}"></div></div>`}).join('')}
+    ${ps.map((p,k)=>{const n=now(p),isHome=p.id==='here';return `<div class="lwi" data-c="${esc(p.id)}"${n?` style="background:${skyC(n.cur.code,n.night)}"`:''}><div class="lwt">${isHome?ICON.loc+'Mein Standort · ':''}${esc(pname(p))} ${n?`${ico(n.cur.code,n.night,20)} ${pad(n.W.L.h)}:${pad(n.W.L.m)} · ${n.cur.t}° ${txt(n.cur.code,n.night)}`:'· lädt …'}</div><div class="five" data-c="${esc(p.id)}" data-k="${k}"></div></div>`}).join('')}
   </div>`;
 }
 function vCity(){
@@ -443,7 +443,7 @@ function vCity(){
   const {W,cur,night,h}=n;
   return `<div class="scr city" style="--sky:${sky(cur.code,night)}">
     ${bar}<p class="warn" id="warn" hidden>Maximal ${MAXF} Favoriten. Entferne zuerst einen Ort in der Übersicht.</p>
-    <div class="card fw"><h3><span class="ch">${esc(pname(c))} ${ico(cur.code,night,20)} ${pad(h)}:${pad(W.L.m)} · ${cur.t}° ${txt(cur.code,night)}</span><button class="rot" data-a="land">7 Tage</button></h3>
+    <div class="card fw" style="background:${skyC(cur.code,night)}"><h3><span class="ch">${esc(pname(c))} ${ico(cur.code,night,20)} ${pad(h)}:${pad(W.L.m)} · ${cur.t}° ${txt(cur.code,night)}</span><button class="rot" data-a="land">7 Tage</button></h3>
       <div class="five" id="five" data-c="${esc(c.id)}" data-k="p"></div>
       <div class="fleg"><span style="--c:#4cd964" class="ln">Temperatur</span><span style="--c:#2f7dff">Niederschlag</span><span style="--c:#ffcc00">Sonnenschein</span></div>
     </div>
@@ -464,7 +464,7 @@ const isDesk=()=>deskMQ.matches;
 function homeMsg(){return homeSt==='denied'?'Mein Standort: nicht erlaubt. Mac: Systemeinstellungen › Datenschutz › Ortungsdienste für den Browser einschalten. Windows: Einstellungen › Datenschutz › Position.':homeSt==='wait'?'Mein Standort wird ermittelt …':'Mein Standort ist zurzeit nicht verfügbar.'}
 function dRow(p,k,isExtra){
   const n=now(p),isHome=p.id==='here',open=state.radarId===p.id;
-  return `<div class="lwi drow2" data-c="${esc(p.id)}"><div class="lwt">${isHome?ICON.loc+'Mein Standort · ':''}${esc(pname(p))} ${n?`${ico(n.cur.code,n.night,20)} ${pad(n.W.L.h)}:${pad(n.W.L.m)} · ${n.cur.t}° ${txt(n.cur.code,n.night)}`:'· lädt …'}<span class="sp"></span>${isExtra?`<button class="rot" data-a="dfav" data-c="${esc(p.id)}">☆ Als Favorit speichern</button><button class="rot" data-a="dclose">Schliessen</button>`:''}<button class="rot${open?' on':''}" data-a="dradar" data-c="${esc(p.id)}">${open?'Radar ausblenden':'Radar'}</button></div>
+  return `<div class="lwi drow2" data-c="${esc(p.id)}"${n?` style="background:${skyC(n.cur.code,n.night)}"`:''}><div class="lwt">${isHome?ICON.loc+'Mein Standort · ':''}${esc(pname(p))} ${n?`${ico(n.cur.code,n.night,20)} ${pad(n.W.L.h)}:${pad(n.W.L.m)} · ${n.cur.t}° ${txt(n.cur.code,n.night)}`:'· lädt …'}<span class="sp"></span>${isExtra?`<button class="rot" data-a="dfav" data-c="${esc(p.id)}">☆ Als Favorit speichern</button><button class="rot" data-a="dclose">Schliessen</button>`:''}<button class="rot${open?' on':''}" data-a="dradar" data-c="${esc(p.id)}">${open?'Radar ausblenden':'Radar'}</button></div>
     <div class="drw"><div class="five" data-c="${esc(p.id)}" data-k="d${k}"></div>${open?radarCard():''}</div></div>`;
 }
 function vDesk(){
