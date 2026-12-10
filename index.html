@@ -22,7 +22,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:500 16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.scr{min-height:100%;padding:calc(var(--sbh) + 8px) 16px 40px;background:var(--sky)}
+.scr{min-height:100%;padding:calc(var(--sbh) + 2px) 16px max(16px,env(safe-area-inset-bottom));background:var(--sky)}
 .scr.list{--sky:linear-gradient(#0b1626,#13263f)}
 .in{animation:in .28s ease-out}
 @keyframes in{from{opacity:0;transform:translateX(22px)}}
@@ -213,6 +213,14 @@ body.land .lw .five{height:300px}
 .err{background:rgba(255,69,58,.85);border-radius:12px;padding:8px 12px;font-size:14px;margin:0 0 10px}
 .note a{color:inherit}
 .leg i{background:linear-gradient(90deg,#9be7ff,#00a3e0,#0050b4,#ffe600,#ff9a00,#ff2a00,#ff00c8)}
+
+/* Querformat: jeder Ort füllt den ganzen Bildschirm, einrasten beim Scrollen */
+@media(orientation:landscape) and (max-height:520px){
+ .lw{padding:0 max(6px,calc(env(safe-area-inset-right)*.55)) 0 max(6px,calc(env(safe-area-inset-left)*.55));scroll-snap-type:y mandatory;scroll-padding-top:40px}
+ .lwh{margin:0 calc(-1*max(6px,calc(env(safe-area-inset-left)*.55)));padding:5px 12px;min-height:40px}
+ .lwi{scroll-snap-align:start;height:calc(100dvh - 40px);margin:0;border-radius:0;background:none;padding:4px 0 max(2px,env(safe-area-inset-bottom));display:flex;flex-direction:column;border-bottom:1px solid rgba(255,255,255,.15)}
+ .lw .five{flex:1 1 auto;height:auto;min-height:0}
+}
 </style>
 </head>
 <body>
