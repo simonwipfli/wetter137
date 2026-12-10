@@ -386,7 +386,7 @@ function vCity(){
       <div class="rctl"><button class="play" id="play" data-a="play" aria-label="Radar abspielen">${ICON.play}</button><input id="hr" type="range" min="0" max="0" step="1" value="0" aria-label="Zeitpunkt"><span class="hl" id="hl">--:--</span></div>
       <p class="ri" id="ri">Radar wird geladen …</p>
       <div class="leg"><span>leicht</span><i></i><span>stark</span></div>
-      <p class="attr">Radar © <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> · Karte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>, © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a> · Wetter: Open-Meteo</p>
+      <p class="attr">Radar © <a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a> · Karte © <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a>, HERE, Garmin, © OpenStreetMap · Wetter: Open-Meteo</p>
     </div>
   </div>`;
 }
@@ -450,14 +450,14 @@ function tiles(x0,y0,w,h,url,cls,TS=256,z=RZ,lazy=false){
     for(let tx=Math.floor(x0/TS);tx<=Math.floor((x0+w)/TS);tx++){const X=((tx%n)+n)%n;s+=`<img ${lazy?'data-src':'src'}="${url(X,ty)}" style="left:${Math.round(tx*TS-x0)}px;top:${Math.round(ty*TS-y0)}px;width:${TS}px;height:${TS}px" alt="" draggable="false">`}}
   return `<div class="tl${cls?' '+cls:''}">${s}</div>`;
 }
-const carto=(kind)=>(x,y)=>`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/${kind}/${RZ}/${x}/${y}@2x.png`;
+const carto=(kind)=>(x,y)=>`https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/${kind}/MapServer/tile/${RZ}/${y}/${x}`;
 async function initRadar(){
   const box=$('#rad');if(!box)return;const c=state.city;
   let F;try{F=await getFrames()}catch(e){const ri=$('#ri');if(ri)ri.textContent='Radar konnte nicht geladen werden.';return}
   if(!box.isConnected||state.city!==c)return;
   const w=box.clientWidth,h=box.clientHeight;if(!w)return;box._w=w;
   const [cx,cy]=merc(c.lat,c.lon,RZ),x0=cx-w/2,y0=cy-h/2;
-  box.innerHTML=tiles(x0,y0,w,h,carto('dark_nolabels'))+F.frames.map(f=>tiles(x0,y0,w,h,(x,y)=>`${F.host}${f.path}/512/${RZ-1}/${x}/${y}/2/1_1.png`,'rf',512,RZ-1,true)).join('')+tiles(x0,y0,w,h,carto('dark_only_labels'))+`<div class="pin"></div><div class="pinl">${esc(pname(c))}</div>`;
+  box.innerHTML=tiles(x0,y0,w,h,carto('World_Dark_Gray_Base'))+F.frames.map(f=>tiles(x0,y0,w,h,(x,y)=>`${F.host}${f.path}/512/${RZ-1}/${x}/${y}/2/1_1.png`,'rf',512,RZ-1,true)).join('')+tiles(x0,y0,w,h,carto('World_Dark_Gray_Reference'))+`<div class="pin"></div><div class="pinl">${esc(pname(c))}</div>`;
   const hr=$('#hr');if(!F.frames.length){$('#ri').textContent='Zurzeit keine Radardaten verfügbar.';return}
   hr.max=F.frames.length-1;setFrame(F.frames.length-1);
 }
