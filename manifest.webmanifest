@@ -1,6 +1,6 @@
 {
-  "name": "Wetter 137",
-  "short_name": "Wetter 137",
+  "name": "Weather Ape",
+  "short_name": "Weather Ape",
   "description": "Einfache Wetter-App mit Verlauf, 14-Tage-Graph und Regenradar",
   "lang": "de",
   "scope": "./",

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Wetter 137</title>
-<meta name="description" content="Wetter 137: einfache Wetter-App mit 24-Stunden-Verlauf, 14-Tage-Graph und Regenradar.">
+<title>Weather Ape</title>
+<meta name="description" content="Weather Ape: einfache Wetter-App mit 24-Stunden-Verlauf, 14-Tage-Graph und Regenradar.">
 <meta name="theme-color" content="#0b1626">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Wetter 137">
+<meta name="apple-mobile-web-app-title" content="Weather Ape">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -225,7 +225,7 @@ body.land .lw .five{height:300px}
 </head>
 <body>
 <div id="bg"></div>
-<main id="app"><div class="scr list"><h1>Wetter 137</h1><p class="empty">Wird geladen …</p></div></main>
+<main id="app"><div class="scr list"><h1>Weather Ape</h1><p class="empty">Wird geladen …</p></div></main>
 <div id="land"></div>
 <script>
 {
@@ -336,7 +336,7 @@ function rainArea(id,vals,X,base,top,pm,cx,bwid){
   if(cur)cur.push([X(vals.length-1)+(X(1)-X(0))/2,base]);
   const d=runs.map(r=>{if(r[0][1]!==base)r.unshift([r[0][0]-(X(1)-X(0))/2,base]);return curve(r)+`L${r[r.length-1][0].toFixed(1)} ${base}L${r[0][0].toFixed(1)} ${base}Z`}).join('');
   const line=runs.map(r=>curve(r)).join('');
-  return `<defs>${pgrad(id,base,top,pm)}<clipPath id="${id}c"><rect x="0" y="${top-50}" width="100000" height="${(base-top+50).toFixed(1)}"/></clipPath></defs><g clip-path="url(#${id}c)"><path d="${d}" fill="url(#${id})" opacity=".45"/>${vals.map((v,i)=>v>0?`<rect x="${(X(i)-bwid/2).toFixed(2)}" y="${Yp(v).toFixed(1)}" width="${bwid.toFixed(2)}" height="${(base-Yp(v)).toFixed(1)}" fill="${pc(v)}"/>`:'').join('')}<path d="${line}" fill="none" stroke="url(#${id})" stroke-width="${cx||1.4}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>`;
+  return `<defs>${pgrad(id,base,top,pm)}<clipPath id="${id}c"><rect x="0" y="${top-50}" width="100000" height="${(base-top+50).toFixed(1)}"/></clipPath></defs><g clip-path="url(#${id}c)"><path d="${d}" fill="url(#${id})" opacity=".45"/>${vals.map((v,i)=>v>0?`<rect x="${(X(i)-bwid/2).toFixed(2)}" y="${Yp(v).toFixed(1)}" width="${bwid.toFixed(2)}" height="${(base-Yp(v)).toFixed(1)}" fill="url(#${id})"/>`:'').join('')}<path d="${line}" fill="none" stroke="url(#${id})" stroke-width="${cx||1.4}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>`;
 }
 const PLEG=[['<0,5','#8fd3ff'],['0,5–1','#2f7dff'],['1–2','#2ecc71'],['2–5','#ffd60a'],['5–10','#ff9500'],['10–20','#ff3b30'],['>20 mm/h','#c13bff']].map(([t,c])=>`<span style="--c:${c}">${esc(t)}</span>`).join('');
 
@@ -402,7 +402,7 @@ function listSky(){const n=home&&now(home);return 'linear-gradient(rgba(0,12,30,
 function vList(){
   return `<div class="scr list${state.edit?' edit':''}" style="--sky:${listSky()}">
     <div class="lhead">${favs.length?`<button class="lnk" data-a="edit">${state.edit?'Fertig':'Bearbeiten'}</button>`:''}</div>
-    <h1>Wetter 137</h1>
+    <h1>Weather Ape</h1>
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
     <label class="search">${ICON.mag}<input id="q" type="search" placeholder="Stadt oder Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label>
     <div id="res">${state.q.trim()?results():favCards()}</div>
@@ -412,7 +412,7 @@ function vList(){
 /* ---------- Ortsseite ---------- */
 function vLand(c,skyv){
   const ps=[home,...favs].filter(Boolean);if(!ps.some(p=>p.id===c.id))ps.unshift(c);
-  return `<div class="lw" style="--sky:${skyv||SKY0}"><div class="lwh"><span class="ttl">Wetter 137</span><span class="pleg pl5">${PLEG}</span><button class="rot b14" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button><button class="rot" data-a="land">3 Tage</button></div>
+  return `<div class="lw" style="--sky:${skyv||SKY0}"><div class="lwh"><span class="ttl">Weather Ape</span><span class="pleg pl5">${PLEG}</span><button class="rot b14" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button><button class="rot" data-a="land">3 Tage</button></div>
     ${ps.map((p,k)=>{const n=now(p),isHome=p.id==='here';return `<div class="lwi" data-c="${esc(p.id)}"><div class="lwt">${isHome?ICON.loc+'Mein Standort · ':''}${esc(pname(p))} ${n?`${ico(n.cur.code,n.night,20)} ${pad(n.W.L.h)}:${pad(n.W.L.m)} · ${n.cur.t}° ${txt(n.cur.code,n.night)}`:'· lädt …'}</div><div class="five" data-c="${esc(p.id)}" data-k="${k}"></div></div>`}).join('')}
   </div>`;
 }
@@ -452,7 +452,7 @@ function vDesk(){
   const ex=state.extra&&!isFav(state.extra)&&state.extra.id!=='here'?state.extra:null;
   const rows=(ex?[ex]:[]).concat(home?[home]:[]).concat(favs);
   return `<div class="desk" style="--sky:${listSky()}">
-    <div class="lwh dh"><span class="ttl">Wetter 137</span><label class="search dsearch">${ICON.mag}<input id="q" type="search" placeholder="Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label><span class="pleg dleg">${PLEG}</span><span class="sp"></span><button class="rot" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button>${favs.length?'<button class="rot" data-a="edit">Bearbeiten</button>':''}</div>
+    <div class="lwh dh"><span class="ttl">Weather Ape</span><label class="search dsearch">${ICON.mag}<input id="q" type="search" placeholder="Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label><span class="pleg dleg">${PLEG}</span><span class="sp"></span><button class="rot" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button>${favs.length?'<button class="rot" data-a="edit">Bearbeiten</button>':''}</div>
     <div class="dres" id="res"${state.q.trim()?'':' hidden'}>${state.q.trim()?results():''}</div>
     <p class="warn" id="warn" hidden>Maximal ${MAXF} Favoriten. Entferne zuerst einen Ort.</p>
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}

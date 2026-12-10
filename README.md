@@ -1,4 +1,4 @@
-# Wetter 137
+# Weather Ape
 
 Einfache Wetter-Web-App (PWA) für iPhone und Computer.
 
