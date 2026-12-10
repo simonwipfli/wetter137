@@ -329,14 +329,14 @@ const pcol=(mm,S=PH)=>S.find(x=>mm<x[0])[1];
 const PCS=[[0,[143,211,255]],[.5,[143,211,255]],[1,[47,125,255]],[2,[46,204,113]],[5,[255,214,10]],[10,[255,149,0]],[20,[255,59,48]],[35,[193,59,255]]];
 function pc(v){if(v<=0)return `rgb(${PCS[0][1]})`;for(let i=1;i<PCS.length;i++)if(v<=PCS[i][0]){const[a,ca]=PCS[i-1],[b,cb]=PCS[i],f=(v-a)/(b-a);return `rgb(${ca.map((x,j)=>Math.round(x+(cb[j]-x)*f)).join(',')})`}return `rgb(${PCS[PCS.length-1][1]})`}
 function pgrad(id,y0,y1,pm){let st='';for(let i=0;i<=30;i++){const v=pm*i/30;st+=`<stop offset="${(i/30).toFixed(3)}" stop-color="${pc(v)}"/>`}return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y0.toFixed(1)}" y2="${y1.toFixed(1)}">${st}</linearGradient>`}
-function rainArea(id,vals,X,base,top,pm,cx){
+function rainArea(id,vals,X,base,top,pm,cx,bwid){
   if(!vals.some(v=>v>0))return '';
   const Yp=v=>base-(v/pm)*(base-top);
   const runs=[];let cur=null;vals.forEach((v,i)=>{if(v>0){if(!cur){cur=[];runs.push(cur);if(i>0)cur.push([X(i-1),base])}cur.push([X(i),Yp(v)])}else if(cur){cur.push([X(i),base]);cur=null}});
   if(cur)cur.push([X(vals.length-1)+(X(1)-X(0))/2,base]);
   const d=runs.map(r=>{if(r[0][1]!==base)r.unshift([r[0][0]-(X(1)-X(0))/2,base]);return curve(r)+`L${r[r.length-1][0].toFixed(1)} ${base}L${r[0][0].toFixed(1)} ${base}Z`}).join('');
   const line=runs.map(r=>curve(r)).join('');
-  return `<defs>${pgrad(id,base,top,pm)}<clipPath id="${id}c"><rect x="0" y="${top-50}" width="100000" height="${(base-top+50).toFixed(1)}"/></clipPath></defs><g clip-path="url(#${id}c)"><path d="${d}" fill="url(#${id})" opacity=".85"/><path d="${line}" fill="none" stroke="url(#${id})" stroke-width="${cx||1.4}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>`;
+  return `<defs>${pgrad(id,base,top,pm)}<clipPath id="${id}c"><rect x="0" y="${top-50}" width="100000" height="${(base-top+50).toFixed(1)}"/></clipPath></defs><g clip-path="url(#${id}c)"><path d="${d}" fill="url(#${id})" opacity=".45"/>${vals.map((v,i)=>v>0?`<rect x="${(X(i)-bwid/2).toFixed(2)}" y="${Yp(v).toFixed(1)}" width="${bwid.toFixed(2)}" height="${(base-Yp(v)).toFixed(1)}" fill="${pc(v)}"/>`:'').join('')}<path d="${line}" fill="none" stroke="url(#${id})" stroke-width="${cx||1.4}" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></g>`;
 }
 const PLEG=[['<0,5','#8fd3ff'],['0,5–1','#2f7dff'],['1–2','#2ecc71'],['2–5','#ffd60a'],['5–10','#ff9500'],['10–20','#ff3b30'],['>20 mm/h','#c13bff']].map(([t,c])=>`<span style="--c:${c}">${esc(t)}</span>`).join('');
 
@@ -382,7 +382,7 @@ function favCards(){
       <div class="ft"><span class="big">${cur.t}°</span>${gripH(c)}</div>
       <div class="rs" aria-label="Niederschlag in den nächsten 24 Stunden: ${fmt(tot)} mm">
         <div class="rsh">${tot?`${fmt(tot)} mm · max. ${fmt(pk.mm)} mm/h ${pad(pk.h)} Uhr`:'Kein Niederschlag'}<span style="--lg:linear-gradient(90deg,${lcol(tlo)},${lcol(thi)})">${tlo}° bis ${thi}°</span></div>
-        <div class="rsb">${grid.map(g=>`<b style="top:${(ty(g)/44*100).toFixed(1)}%">${g}°</b>`).join('')}<svg viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true">${grid.map(g=>`<line x1="0" x2="240" y1="${ty(g).toFixed(1)}" y2="${ty(g).toFixed(1)}" stroke="#fff" stroke-opacity="${g===0?.55:.28}" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${[6,12,18].map(i=>`<line x1="${i*10}" x2="${i*10}" y1="0" y2="44" stroke="#fff" stroke-opacity=".25" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${rel>=0?`<line x1="${(rel*10).toFixed(1)}" x2="${(rel*10).toFixed(1)}" y1="0" y2="44" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`:''}${rainArea('rm'+ci,ser.map(x=>x.mm),i=>i*10+5,44,0,smax)}${tg.def?`<defs>${tg.def}</defs>`:''}<path d="${curve(ser.map((x,i)=>[i*10+5,ty(x.tf)]))}" fill="none" stroke="rgba(0,20,50,.3)" stroke-width="4.5" vector-effect="non-scaling-stroke"/><path d="${curve(ser.map((x,i)=>[i*10+5,ty(x.tf)]))}" fill="none" stroke="${tg.stroke}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rsb">${grid.map(g=>`<b style="top:${(ty(g)/44*100).toFixed(1)}%">${g}°</b>`).join('')}<svg viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true">${grid.map(g=>`<line x1="0" x2="240" y1="${ty(g).toFixed(1)}" y2="${ty(g).toFixed(1)}" stroke="#fff" stroke-opacity="${g===0?.55:.28}" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${[6,12,18].map(i=>`<line x1="${i*10}" x2="${i*10}" y1="0" y2="44" stroke="#fff" stroke-opacity=".25" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${rel>=0?`<line x1="${(rel*10).toFixed(1)}" x2="${(rel*10).toFixed(1)}" y1="0" y2="44" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`:''}${rainArea('rm'+ci,ser.map(x=>x.mm),i=>i*10+5,44,0,smax,1.4,4)}${tg.def?`<defs>${tg.def}</defs>`:''}<path d="${curve(ser.map((x,i)=>[i*10+5,ty(x.tf)]))}" fill="none" stroke="rgba(0,20,50,.3)" stroke-width="4.5" vector-effect="non-scaling-stroke"/><path d="${curve(ser.map((x,i)=>[i*10+5,ty(x.tf)]))}" fill="none" stroke="${tg.stroke}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>
         <div class="rst">${[0,6,12,18].map(i=>`<span>${pad(ser[i].h)} Uhr</span>`).join('')}</div>
       </div>
       ${delH(c)}
@@ -495,7 +495,7 @@ function drawGraph(el){
   // feine Säulen: Sonne von oben, Niederschlag von unten
   const cw=Math.max(1,bw*.62),co=(bw-cw)/2;
   const sunb=hs.map((x,i)=>x.sun>0?`<rect x="${(l+bw*i+co).toFixed(2)}" y="${t}" width="${cw.toFixed(2)}" height="${(x.sun*ih*.12).toFixed(1)}" fill="#ffcc00" opacity=".6"/>`:'').join('');
-  const bars=rainArea('ra'+el.dataset.k,hs.map(x=>x.mm),X,t+ih,t+ih*.5,pm);
+  const bars=rainArea('ra'+el.dataset.k,hs.map(x=>x.mm),X,t+ih,t+ih*.5,pm,1.4,Math.max(1,bw*.5));
   // Temperaturkurve mit Band (wird nach hinten breiter)
   const tg=tgrad('tg5'+el.dataset.k,Y(tlo),Y(thi),tlo,thi),pts=hs.map((x,i)=>[X(i),Y(x.tf)]);
   const u=i=>.35+2.2*i/n,up=hs.map((x,i)=>[X(i),Y(x.tf+u(i))]),dn=hs.map((x,i)=>[X(i),Y(x.tf-u(i))]).reverse();
