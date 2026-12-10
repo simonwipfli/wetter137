@@ -220,9 +220,9 @@ body.land .lw .five{height:300px}
 
 /* Querformat: jeder Ort füllt den ganzen Bildschirm, einrasten beim Scrollen */
 @media(orientation:landscape) and (max-height:520px){
- .lw{padding:0 max(6px,calc(env(safe-area-inset-right)*.55)) 0 max(6px,calc(env(safe-area-inset-left)*.55));scroll-snap-type:y mandatory;scroll-padding-top:40px}
- .lwh{margin:0 calc(-1*max(6px,calc(env(safe-area-inset-left)*.55)));padding:5px 12px;min-height:40px;background:rgba(18,18,20,.25)}
- .lwi{scroll-snap-align:start;height:calc(100dvh - 40px);margin:0;border-radius:0;background:none;padding:4px 0 max(2px,env(safe-area-inset-bottom));display:flex;flex-direction:column;border-bottom:1px solid rgba(255,255,255,.15)}
+ .lw{padding:0 calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px);scroll-snap-type:y mandatory;scroll-padding-top:40px}
+ .lwh{margin:0 calc(-1*(env(safe-area-inset-right) + 10px)) 0 calc(-1*(env(safe-area-inset-left) + 10px));padding-left:calc(env(safe-area-inset-left) + 12px)!important;padding-right:calc(env(safe-area-inset-right) + 12px)!important;padding:5px 12px;min-height:40px;background:rgba(18,18,20,.25)}
+ .lwi{scroll-snap-align:start;height:calc(100dvh - 40px);margin:0;border-radius:0;background:none;padding:4px 0 calc(env(safe-area-inset-bottom) + 6px);display:flex;flex-direction:column;border-bottom:1px solid rgba(255,255,255,.15)}
  .lw .five{flex:1 1 auto;height:auto;min-height:0}
 }
 </style>
