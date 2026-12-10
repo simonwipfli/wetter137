@@ -170,7 +170,10 @@ body.land .pl5{display:flex}
 .hrow.on{background:rgba(255,255,255,.2)}
 .hrow .mmr,.hrow .pp{text-align:right;font-size:14px}
 /* App-Rahmen (statt iPhone-Attrappe) */
-html,body{background:#0b1626;color:#fff;overscroll-behavior:none;min-height:100%;min-height:100dvh}
+html,body{background:#0b1626;color:#fff;overscroll-behavior:none}
+body{background:transparent!important}
+#app>.scr,#app>.desk{background:none!important}
+#bg{position:fixed;left:-50px;right:-50px;top:-60vh;bottom:-60vh;z-index:-1;pointer-events:none;background:#0b1626}
 body{transition:background .3s}
 #app{position:fixed;top:0;bottom:0;left:0;right:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #app::-webkit-scrollbar{display:none}
@@ -213,6 +216,7 @@ body.land .lw .five{height:300px}
 </style>
 </head>
 <body>
+<div id="bg"></div>
 <main id="app"><div class="scr list"><h1>Wetter 137</h1><p class="empty">Wird geladen …</p></div></main>
 <div id="land"></div>
 <script>
@@ -555,7 +559,7 @@ function render(anim){
   stopPlay();roFive.disconnect();roRadar.disconnect();if(state.view!=='city')document.body.classList.remove('land');
   const desk=state.view==='list'&&isDesk()&&!state.edit;state.desk=desk;const st=app.scrollTop;
   app.innerHTML=desk?vDesk():state.view==='list'?vList():vCity();
-  const skyv=getComputedStyle(app.firstElementChild).getPropertyValue('--sky')||'';document.body.style.background=skyv;document.documentElement.style.background=skyv;{const m=skyv.match(/#[0-9a-f]{6}/i),tm=document.querySelector('meta[name=theme-color]');if(m&&tm)tm.content=m[0]}
+  const skyv=getComputedStyle(app.firstElementChild).getPropertyValue('--sky')||'';{const hx=skyv.match(/#[0-9a-f]{6}/gi)||['#0b1626'];const bg=document.getElementById('bg');const ov=skyv.includes('rgba(0, 12, 30')||skyv.includes('rgba(0,12,30')?'linear-gradient(rgba(0,12,30,.38),rgba(0,12,30,.38)),':'';bg.style.background=ov+(hx.length>1?`linear-gradient(${hx[0]} 0,${hx[0]} 60vh,${hx[hx.length-1]} calc(100% - 60vh),${hx[hx.length-1]} 100%)`:hx[0]);document.documentElement.style.backgroundColor=hx[hx.length-1]}{const m=skyv.match(/#[0-9a-f]{6}/i),tm=document.querySelector('meta[name=theme-color]');if(m&&tm)tm.content=m[0]}
   const lc=state.view==='city'?(state.cityLoading?null:state.city):(!desk&&!state.edit?(home||favs[0]):null);
   landEl.innerHTML=lc?vLand(lc,skyv):'';
   if(anim){app.firstElementChild.classList.add('in');app.scrollTop=0}else app.scrollTop=st;
