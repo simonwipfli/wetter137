@@ -28,7 +28,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 @keyframes in{from{opacity:0;transform:translateX(22px)}}
 @media(prefers-reduced-motion:reduce){.in{animation:none}}
 h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 10px;line-height:1.1}
-.tlogo{height:28px;width:auto;margin-right:7px}
+.tlogo{height:30px;width:30px;margin-right:8px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .th{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}.th h1{margin:0;font-size:25px;white-space:nowrap;display:flex;align-items:center}.th .seg button{padding:4px 7px;font-size:12.5px}
 .lhead{display:flex;justify-content:flex-end;align-items:center;min-height:32px;gap:8px}
 .seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:10px;padding:2px;flex:none}
@@ -413,7 +413,7 @@ function results(){
   return state.hits.map(p=>{const cu=state.hitCur[p.id];return `<button class="res" data-a="open" data-c="${esc(p.id)}">${cu?ico(cu.code,cu.night,30):'<span style="width:30px;flex:none"></span>'}<span class="rn"><b>${esc(p.n)} ${isFav(p)?'<span class="star" aria-label="Favorit">★</span>':''}</b><small>${esc(p.c)}</small></span><span class="rt">${cu?cu.t+'°':''}</span></button>`}).join('');
 }
 function listSky(){const hp=home||favs[0],n=hp&&now(hp);return 'linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,.38)),'+(n?sky(n.cur.code,n.night):SKY0)}
-function segH(){return `<span class="seg" role="group" aria-label="Saison"><button data-a="season" data-s="winter" class="${season==='winter'?'on':''}" aria-pressed="${season==='winter'}">❄︎ Winter</button><button data-a="season" data-s="summer" class="${season==='summer'?'on':''}" aria-pressed="${season==='summer'}">☀︎ Sommer</button></span>`}
+function segH(){return `<span class="seg" role="group" aria-label="Saison"><button data-a="season" data-s="summer" class="${season==='summer'?'on':''}" aria-pressed="${season==='summer'}">☀︎ Sommer</button><button data-a="season" data-s="winter" class="${season==='winter'?'on':''}" aria-pressed="${season==='winter'}">❄︎ Winter</button></span>`}
 function vList(){
   return `<div class="scr list${state.edit?' edit':''}" style="--sky:${listSky()}">
     <div class="lhead">${favs.length?`<button class="lnk" data-a="edit">${state.edit?'Fertig':'Bearbeiten'}</button>`:''}</div>
@@ -467,7 +467,7 @@ function vDesk(){
   const ex=state.extra&&!isFav(state.extra)&&state.extra.id!=='here'?state.extra:null;
   const rows=(ex?[ex]:[]).concat(home?[home]:[]).concat(favs);
   return `<div class="desk" style="--sky:${listSky()}">
-    <div class="lwh dh"><span class="ttl"><img class="tlogo" src="logo-head.png" alt="" style="height:22px;vertical-align:-5px">Weather Ape</span>${segH()}<label class="search dsearch">${ICON.mag}<input id="q" type="search" placeholder="Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label><span class="pleg dleg">${PLEG}</span><span class="sp"></span><button class="rot" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button>${favs.length?'<button class="rot" data-a="edit">Bearbeiten</button>':''}</div>
+    <div class="lwh dh"><span class="ttl"><img class="tlogo" src="logo-head.png" alt="" style="height:24px;width:24px;vertical-align:-6px">Weather Ape</span>${segH()}<label class="search dsearch">${ICON.mag}<input id="q" type="search" placeholder="Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label><span class="pleg dleg">${PLEG}</span><span class="sp"></span><button class="rot" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button>${favs.length?'<button class="rot" data-a="edit">Bearbeiten</button>':''}</div>
     <div class="dres" id="res"${state.q.trim()?'':' hidden'}>${state.q.trim()?results():''}</div>
     <p class="warn" id="warn" hidden>Maximal ${MAXF} Favoriten. Entferne zuerst einen Ort.</p>
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
