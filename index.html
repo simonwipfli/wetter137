@@ -29,6 +29,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 @media(prefers-reduced-motion:reduce){.in{animation:none}}
 h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 10px;line-height:1.1}
 .tlogo{height:30px;width:30px;margin-right:8px;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.lhd{position:sticky;top:0;z-index:4;margin:calc(-1*var(--sbh) - 2px) -16px 0;padding:calc(var(--sbh) + 2px) 16px 6px;background:var(--solid,#111112)}
+.lhd .search{margin-bottom:6px}
+#res{padding-top:8px}
 .th{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}.th h1{margin:0;font-size:25px;white-space:nowrap;display:flex;align-items:center}.th .seg button{padding:4px 7px;font-size:12.5px}
 .lhead{display:flex;justify-content:flex-end;align-items:center;min-height:32px;gap:8px}
 .seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:10px;padding:2px;flex:none}
@@ -420,10 +423,10 @@ function listSky(){const hp=home||favs[0],n=hp&&now(hp);return 'linear-gradient(
 function segH(){return `<span class="seg" role="group" aria-label="Saison"><button data-a="season" data-s="summer" class="${season==='summer'?'on':''}" aria-pressed="${season==='summer'}">☀︎ Sommer</button><button data-a="season" data-s="winter" class="${season==='winter'?'on':''}" aria-pressed="${season==='winter'}">❄︎ Winter</button></span>`}
 function vList(){
   return `<div class="scr list${state.edit?' edit':''}" style="--sky:${listSky()}">
-    <div class="lhead">${favs.length?`<button class="lnk" data-a="edit">${state.edit?'Fertig':'Bearbeiten'}</button>`:''}</div>
+    <div class="lhd"><div class="lhead">${favs.length?`<button class="lnk" data-a="edit">${state.edit?'Fertig':'Bearbeiten'}</button>`:''}</div>
     <div class="th"><h1><img class="tlogo" src="logo-head.png" alt="">Weather Ape</h1>${segH()}</div>
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
-    <label class="search">${ICON.mag}<input id="q" type="search" placeholder="Stadt oder Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label>
+    <label class="search">${ICON.mag}<input id="q" type="search" placeholder="Stadt oder Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label></div>
     <div id="res">${state.q.trim()?results():favCards()}</div>
   </div>`;
 }
@@ -586,7 +589,7 @@ function render(anim){
   stopPlay();roFive.disconnect();roRadar.disconnect();if(state.view!=='city')document.body.classList.remove('land');
   const desk=state.view==='list'&&isDesk()&&!state.edit;state.desk=desk;const st=app.scrollTop;
   app.innerHTML=desk?vDesk():state.view==='list'?vList():vCity();
-  const skyv=getComputedStyle(app.firstElementChild).getPropertyValue('--sky')||'';{const sol=solidSky(skyv);document.getElementById('bg').style.background=sol;document.documentElement.style.backgroundColor=sol;const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=sol;state.solid=sol}
+  const skyv=getComputedStyle(app.firstElementChild).getPropertyValue('--sky')||'';{const sol=solidSky(skyv);document.getElementById('bg').style.background=sol;document.documentElement.style.backgroundColor=sol;document.documentElement.style.setProperty('--solid',sol);const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=sol;state.solid=sol}
   const lc=state.view==='city'?(state.cityLoading?null:state.city):(!desk&&!state.edit?(home||favs[0]):null);
   landEl.innerHTML=lc?vLand(lc,state.solid):'';
   if(anim){app.firstElementChild.classList.add('in');app.scrollTop=0}else app.scrollTop=st;
