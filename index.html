@@ -28,7 +28,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 @keyframes in{from{opacity:0;transform:translateX(22px)}}
 @media(prefers-reduced-motion:reduce){.in{animation:none}}
 h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 10px;line-height:1.1}
-.th{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}.th h1{margin:0;font-size:28px;white-space:nowrap}.th .seg button{padding:5px 8px;font-size:13px}
+.tlogo{height:28px;width:auto;margin-right:7px}
+.th{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}.th h1{margin:0;font-size:25px;white-space:nowrap;display:flex;align-items:center}.th .seg button{padding:4px 7px;font-size:12.5px}
 .lhead{display:flex;justify-content:flex-end;align-items:center;min-height:32px;gap:8px}
 .seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:10px;padding:2px;flex:none}
 .seg button{border:0;background:none;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:700;min-height:30px;color:#fff;opacity:.8}
@@ -324,6 +325,10 @@ function sky(code,night){
   if(night)return code==='sun'||code==='partly'?'linear-gradient(#141416,#232326)':'linear-gradient(#18181a,#28282b)';
   return {sun:'linear-gradient(#3a3a3d,#5a5a5e)',partly:'linear-gradient(#333336,#505054)',cloud:'linear-gradient(#2c2c2f,#45454a)',rain:'linear-gradient(#252528,#3a3a3e)',snow:'linear-gradient(#45454a,#6a6a6f)',storm:'linear-gradient(#1c1c1e,#303034)'}[code];
 }
+function skyC(code,night){
+  if(night)return code==='sun'||code==='partly'?'linear-gradient(#0a1633,#22366a)':'linear-gradient(#1a2233,#3a4560)';
+  return {sun:'linear-gradient(#2a7fdc,#79bdf3)',partly:'linear-gradient(#3477c0,#8fb8df)',cloud:'linear-gradient(#55697f,#8d9db0)',rain:'linear-gradient(#35465c,#6a7d94)',snow:'linear-gradient(#6f84a0,#aebccf)',storm:'linear-gradient(#262b40,#4d5470)'}[code];
+}
 const SKY0='linear-gradient(#232326,#333337)';
 const B=[59,140,255],G=[48,209,88],Ye=[255,214,10],O=[255,149,0],Rd=[255,59,48];
 const Wh=[255,255,255];
@@ -386,7 +391,7 @@ function favCards(){
     const tot=r1(ser.reduce((a,x)=>a+x.mm,0)),pk=ser.reduce((a,x)=>x.mm>a.mm?x:a,ser[0]);
     const tlo=Math.min(...ser.map(x=>x.t)),thi=Math.max(...ser.map(x=>x.t)),ta=Math.floor(tlo/10)*10,tb=Math.max(ta+10,Math.ceil(thi/10)*10),rel=W.L.h+W.L.m/60-6;
     const ty=t=>3+(1-(t-ta)/(tb-ta))*38,grid=[];for(let g=ta;g<=tb;g+=10)grid.push(g);const tg=tgrad('tg'+ci,ty(tlo),ty(thi),tlo,thi);
-    return `<div class="fav${isHome?' home':''}" role="button" tabindex="0" style="--sky:${sky(cur.code,night)}" data-a="open" data-c="${esc(c.id)}">
+    return `<div class="fav${isHome?' home':''}" role="button" tabindex="0" style="--sky:${skyC(cur.code,night)}" data-a="open" data-c="${esc(c.id)}">
       <div class="fl"><b>${isHome?`${ICON.loc}Mein Standort`:esc(c.n)}</b><span class="cond">${ico(cur.code,night,20)}${isHome?esc(pname(c)):pad(W.L.h)+':'+pad(W.L.m)} · ${txt(cur.code,night)}</span></div>
       <div class="ft"><span class="big">${cur.t}°</span>${gripH(c)}</div>
       <div class="rs" aria-label="Niederschlag in den nächsten 24 Stunden: ${fmt(tot)} mm">
@@ -412,7 +417,7 @@ function segH(){return `<span class="seg" role="group" aria-label="Saison"><butt
 function vList(){
   return `<div class="scr list${state.edit?' edit':''}" style="--sky:${listSky()}">
     <div class="lhead">${favs.length?`<button class="lnk" data-a="edit">${state.edit?'Fertig':'Bearbeiten'}</button>`:''}</div>
-    <div class="th"><h1>Weather Ape</h1>${segH()}</div>
+    <div class="th"><h1><img class="tlogo" src="logo-head.png" alt="">Weather Ape</h1>${segH()}</div>
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
     <label class="search">${ICON.mag}<input id="q" type="search" placeholder="Stadt oder Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label>
     <div id="res">${state.q.trim()?results():favCards()}</div>
@@ -462,7 +467,7 @@ function vDesk(){
   const ex=state.extra&&!isFav(state.extra)&&state.extra.id!=='here'?state.extra:null;
   const rows=(ex?[ex]:[]).concat(home?[home]:[]).concat(favs);
   return `<div class="desk" style="--sky:${listSky()}">
-    <div class="lwh dh"><span class="ttl">Weather Ape</span>${segH()}<label class="search dsearch">${ICON.mag}<input id="q" type="search" placeholder="Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label><span class="pleg dleg">${PLEG}</span><span class="sp"></span><button class="rot" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button>${favs.length?'<button class="rot" data-a="edit">Bearbeiten</button>':''}</div>
+    <div class="lwh dh"><span class="ttl"><img class="tlogo" src="logo-head.png" alt="" style="height:22px;vertical-align:-5px">Weather Ape</span>${segH()}<label class="search dsearch">${ICON.mag}<input id="q" type="search" placeholder="Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label><span class="pleg dleg">${PLEG}</span><span class="sp"></span><button class="rot" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button>${favs.length?'<button class="rot" data-a="edit">Bearbeiten</button>':''}</div>
     <div class="dres" id="res"${state.q.trim()?'':' hidden'}>${state.q.trim()?results():''}</div>
     <p class="warn" id="warn" hidden>Maximal ${MAXF} Favoriten. Entferne zuerst einen Ort.</p>
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
