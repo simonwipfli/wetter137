@@ -81,7 +81,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 10px;line-h
 .fleg{display:flex;flex-wrap:nowrap;justify-content:space-between;gap:8px;font-size:13px;margin-top:6px;opacity:.9;white-space:nowrap}
 .fleg span{display:flex;align-items:center;gap:5px}
 .fleg span::before{content:'';width:10px;height:10px;border-radius:2px;background:var(--c)}
-.fleg .ln::before{height:3px;width:14px;background:linear-gradient(90deg,#3b8cff,#30d158,#ffd60a,#ff3b30)}
+.fleg .ln::before{height:3px;width:14px;background:linear-gradient(90deg,#fff,#3b8cff,#30d158,#ffd60a,#ff9500,#ff3b30)}
 @media(max-width:520px),(max-height:600px){.rot{display:none}.rhint{display:inline}}
 @media(orientation:landscape) and (max-height:520px){.fw .hint,.fw .fleg{display:none}}
 body.land .fw .hint{display:none}
@@ -309,7 +309,8 @@ function sky(code,night){
 }
 const SKY0='linear-gradient(#24364f,#34496a)';
 const B=[59,140,255],G=[48,209,88],Ye=[255,214,10],O=[255,149,0],Rd=[255,59,48];
-const LC=[[-1.5,B],[1.5,G],[8.5,G],[11.5,Ye],[18.5,Ye],[21.5,O],[28.5,O],[31.5,Rd]];
+const Wh=[255,255,255];
+const LC=[[0,Wh],[5,B],[10,G],[18,Ye],[26,O],[35,Rd]];
 function lcol(t){if(t<=LC[0][0])return `rgb(${LC[0][1]})`;for(let i=1;i<LC.length;i++){if(t<=LC[i][0]){const[a,ca]=LC[i-1],[b,cb]=LC[i],f=(t-a)/(b-a);return `rgb(${ca.map((v,j)=>Math.round(v+(cb[j]-v)*f)).join(',')})`}}return `rgb(${LC[LC.length-1][1]})`}
 function tgrad(id,yLo,yHi,lo,hi){if(hi===lo)return {def:'',stroke:lcol(lo)};let st='';for(let i=0;i<=40;i++){const t=lo+(hi-lo)*i/40;st+=`<stop offset="${(i/40).toFixed(3)}" stop-color="${lcol(t)}"/>`}return {def:`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${yLo.toFixed(1)}" y2="${yHi.toFixed(1)}">${st}</linearGradient>`,stroke:`url(#${id})`}}
 function curve(p){let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}return d}
