@@ -182,7 +182,7 @@ body.land .lw .five{height:270px}
 .fav.ph .rsb em{bottom:auto;top:50%;transform:translateY(-50%);padding:0 6px;line-height:1.35}
 .rin{position:absolute;inset:0;overflow:hidden;background:#1b2330}
 .tl{position:absolute;inset:0;pointer-events:none}
-.tl img{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-select:none}
+.tl img{position:absolute;max-width:none;user-select:none;-webkit-user-select:none}
 .rf{opacity:0;transition:opacity .2s}
 .rf.on{opacity:.8}
 .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;border:3px solid #0a84ff;box-shadow:0 0 0 6px rgba(255,255,255,.25)}
@@ -444,10 +444,10 @@ async function getFrames(){
   RV={host:j.host,frames:(rd.past||[]).concat(rd.nowcast||[])};RVt=Date.now();return RV;
 }
 function merc(lat,lon,z){const n=256*2**z,s=Math.sin(Math.max(-85,Math.min(85,lat))*Math.PI/180);return[(lon+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]}
-function tiles(x0,y0,w,h,url,cls){
-  const n=2**RZ;let s='';
-  for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+h)/256);ty++){if(ty<0||ty>=n)continue;
-    for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+w)/256);tx++){const X=((tx%n)+n)%n;s+=`<img src="${url(X,ty)}" style="left:${Math.round(tx*256-x0)}px;top:${Math.round(ty*256-y0)}px" alt="" draggable="false">`}}
+function tiles(x0,y0,w,h,url,cls,TS=256,z=RZ,lazy=false){
+  const n=2**z;let s='';
+  for(let ty=Math.floor(y0/TS);ty<=Math.floor((y0+h)/TS);ty++){if(ty<0||ty>=n)continue;
+    for(let tx=Math.floor(x0/TS);tx<=Math.floor((x0+w)/TS);tx++){const X=((tx%n)+n)%n;s+=`<img ${lazy?'data-src':'src'}="${url(X,ty)}" style="left:${Math.round(tx*TS-x0)}px;top:${Math.round(ty*TS-y0)}px;width:${TS}px;height:${TS}px" alt="" draggable="false">`}}
   return `<div class="tl${cls?' '+cls:''}">${s}</div>`;
 }
 const carto=(kind)=>(x,y)=>`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/${kind}/${RZ}/${x}/${y}@2x.png`;
@@ -457,13 +457,13 @@ async function initRadar(){
   if(!box.isConnected||state.city!==c)return;
   const w=box.clientWidth,h=box.clientHeight;if(!w)return;box._w=w;
   const [cx,cy]=merc(c.lat,c.lon,RZ),x0=cx-w/2,y0=cy-h/2;
-  box.innerHTML=tiles(x0,y0,w,h,carto('dark_nolabels'))+F.frames.map(f=>tiles(x0,y0,w,h,(x,y)=>`${F.host}${f.path}/256/${RZ}/${x}/${y}/2/1_1.png`,'rf')).join('')+tiles(x0,y0,w,h,carto('dark_only_labels'))+`<div class="pin"></div><div class="pinl">${esc(pname(c))}</div>`;
+  box.innerHTML=tiles(x0,y0,w,h,carto('dark_nolabels'))+F.frames.map(f=>tiles(x0,y0,w,h,(x,y)=>`${F.host}${f.path}/512/${RZ-1}/${x}/${y}/2/1_1.png`,'rf',512,RZ-1,true)).join('')+tiles(x0,y0,w,h,carto('dark_only_labels'))+`<div class="pin"></div><div class="pinl">${esc(pname(c))}</div>`;
   const hr=$('#hr');if(!F.frames.length){$('#ri').textContent='Zurzeit keine Radardaten verfügbar.';return}
   hr.max=F.frames.length-1;setFrame(F.frames.length-1);
 }
 function setFrame(i){
   if(!RV||!RV.frames[i])return;rFrame=i;
-  app.querySelectorAll('#rad .rf').forEach((e,k)=>e.classList.toggle('on',k===i));
+  app.querySelectorAll('#rad .rf').forEach((e,k)=>{if(k===i)e.querySelectorAll('img[data-src]').forEach(im=>{im.src=im.dataset.src;im.removeAttribute('data-src')});e.classList.toggle('on',k===i)});
   const f=RV.frames[i],raw=state.city&&RAW[state.city.id],off=raw?raw.utc_offset_seconds:-new Date().getTimezoneOffset()*60;
   const d=new Date((f.time+off)*1000),hm=pad(d.getUTCHours())+':'+pad(d.getUTCMinutes()),ago=Math.round((Date.now()/1000-f.time)/60);
   const hr=$('#hr'),hl=$('#hl'),ri=$('#ri');if(hr)hr.value=i;if(hl)hl.textContent=hm;
