@@ -28,7 +28,8 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 @keyframes in{from{opacity:0;transform:translateX(22px)}}
 @media(prefers-reduced-motion:reduce){.in{animation:none}}
 h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 10px;line-height:1.1}
-.lhead{display:flex;justify-content:space-between;align-items:center;min-height:32px;gap:8px}
+.th{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 10px}.th h1{margin:0;font-size:28px;white-space:nowrap}.th .seg button{padding:5px 8px;font-size:13px}
+.lhead{display:flex;justify-content:flex-end;align-items:center;min-height:32px;gap:8px}
 .seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:10px;padding:2px;flex:none}
 .seg button{border:0;background:none;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:700;min-height:30px;color:#fff;opacity:.8}
 .seg button.on{background:#fff;color:#11284a;opacity:1}
@@ -220,7 +221,7 @@ body.land .lw .five{height:300px}
 /* Querformat: jeder Ort füllt den ganzen Bildschirm, einrasten beim Scrollen */
 @media(orientation:landscape) and (max-height:520px){
  .lw{padding:0 max(6px,calc(env(safe-area-inset-right)*.55)) 0 max(6px,calc(env(safe-area-inset-left)*.55));scroll-snap-type:y mandatory;scroll-padding-top:40px}
- .lwh{margin:0 calc(-1*max(6px,calc(env(safe-area-inset-left)*.55)));padding:5px 12px;min-height:40px}
+ .lwh{margin:0 calc(-1*max(6px,calc(env(safe-area-inset-left)*.55)));padding:5px 12px;min-height:40px;background:rgba(8,18,34,.25)}
  .lwi{scroll-snap-align:start;height:calc(100dvh - 40px);margin:0;border-radius:0;background:none;padding:4px 0 max(2px,env(safe-area-inset-bottom));display:flex;flex-direction:column;border-bottom:1px solid rgba(255,255,255,.15)}
  .lw .five{flex:1 1 auto;height:auto;min-height:0}
 }
@@ -410,8 +411,8 @@ function listSky(){const hp=home||favs[0],n=hp&&now(hp);return 'linear-gradient(
 function segH(){return `<span class="seg" role="group" aria-label="Saison"><button data-a="season" data-s="winter" class="${season==='winter'?'on':''}" aria-pressed="${season==='winter'}">❄︎ Winter</button><button data-a="season" data-s="summer" class="${season==='summer'?'on':''}" aria-pressed="${season==='summer'}">☀︎ Sommer</button></span>`}
 function vList(){
   return `<div class="scr list${state.edit?' edit':''}" style="--sky:${listSky()}">
-    <div class="lhead">${segH()}${favs.length?`<button class="lnk" data-a="edit">${state.edit?'Fertig':'Bearbeiten'}</button>`:''}</div>
-    <h1>Weather Ape</h1>
+    <div class="lhead">${favs.length?`<button class="lnk" data-a="edit">${state.edit?'Fertig':'Bearbeiten'}</button>`:''}</div>
+    <div class="th"><h1>Weather Ape</h1>${segH()}</div>
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
     <label class="search">${ICON.mag}<input id="q" type="search" placeholder="Stadt oder Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label>
     <div id="res">${state.q.trim()?results():favCards()}</div>
@@ -571,13 +572,14 @@ function stopPlay(){clearInterval(timer);timer=null;updPlay()}
 function togglePlay(){if(timer){stopPlay();return}if(!RV||!RV.frames.length)return;let wait=0;timer=setInterval(()=>{const n=RV.frames.length;if(rFrame===n-1&&wait<2){wait++;return}wait=0;setFrame((rFrame+1)%n)},550);updPlay()}
 
 /* ---------- Ablauf ---------- */
+function solidSky(v){const hx=(v.match(/#[0-9a-f]{6}/gi)||['#0b1626']).map(h=>[1,3,5].map(k=>parseInt(h.substr(k,2),16)));let c=hx.length>1?[0,1,2].map(k=>(hx[0][k]+hx[hx.length-1][k])/2):hx[0];if(/rgba\(0, ?12, ?30/.test(v))c=c.map((x,k)=>x*.62+[0,12,30][k]*.38);return '#'+c.map(x=>Math.round(x).toString(16).padStart(2,'0')).join('')}
 function render(anim){
   stopPlay();roFive.disconnect();roRadar.disconnect();if(state.view!=='city')document.body.classList.remove('land');
   const desk=state.view==='list'&&isDesk()&&!state.edit;state.desk=desk;const st=app.scrollTop;
   app.innerHTML=desk?vDesk():state.view==='list'?vList():vCity();
-  const skyv=getComputedStyle(app.firstElementChild).getPropertyValue('--sky')||'';{const hx=skyv.match(/#[0-9a-f]{6}/gi)||['#0b1626'];const bg=document.getElementById('bg');const ov=skyv.includes('rgba(0, 12, 30')||skyv.includes('rgba(0,12,30')?'linear-gradient(rgba(0,12,30,.38),rgba(0,12,30,.38)),':'';bg.style.background=ov+(hx.length>1?`linear-gradient(${hx[0]} 0,${hx[0]} 60vh,${hx[hx.length-1]} calc(100% - 60vh),${hx[hx.length-1]} 100%)`:hx[0]);document.documentElement.style.backgroundColor=hx[hx.length-1]}{const m=skyv.match(/#[0-9a-f]{6}/i),tm=document.querySelector('meta[name=theme-color]');if(m&&tm)tm.content=m[0]}
+  const skyv=getComputedStyle(app.firstElementChild).getPropertyValue('--sky')||'';{const sol=solidSky(skyv);document.getElementById('bg').style.background=sol;document.documentElement.style.backgroundColor=sol;const tm=document.querySelector('meta[name=theme-color]');if(tm)tm.content=sol;state.solid=sol}
   const lc=state.view==='city'?(state.cityLoading?null:state.city):(!desk&&!state.edit?(home||favs[0]):null);
-  landEl.innerHTML=lc?vLand(lc,skyv):'';
+  landEl.innerHTML=lc?vLand(lc,state.solid):'';
   if(anim){app.firstElementChild.classList.add('in');app.scrollTop=0}else app.scrollTop=st;
   landEl.querySelectorAll('.five').forEach(f=>{roFive.observe(f);bindGraph(f)});
   if(desk){app.querySelectorAll('.five').forEach(f=>{roFive.observe(f);bindGraph(f)});const r=$('#radar');if(r){roRadar.observe(r);initRadar()}}
