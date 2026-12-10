@@ -28,7 +28,10 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 @keyframes in{from{opacity:0;transform:translateX(22px)}}
 @media(prefers-reduced-motion:reduce){.in{animation:none}}
 h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 10px;line-height:1.1}
-.lhead{display:flex;justify-content:flex-end;min-height:32px}
+.lhead{display:flex;justify-content:space-between;align-items:center;min-height:32px;gap:8px}
+.seg{display:inline-flex;background:rgba(255,255,255,.14);border-radius:10px;padding:2px;flex:none}
+.seg button{border:0;background:none;border-radius:8px;padding:5px 11px;font-size:14px;font-weight:700;min-height:30px;color:#fff;opacity:.8}
+.seg button.on{background:#fff;color:#11284a;opacity:1}
 .lnk{background:none;border:0;color:#7cc4ff;font-size:17px;padding:4px 0;min-height:32px}
 .search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:12px;padding:0 12px;height:42px;margin-bottom:14px}
 .search:focus-within{box-shadow:0 0 0 2px #7cc4ff}
@@ -244,10 +247,15 @@ const LS={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v==nul
 const MAXF=15;
 
 /* ---------- Orte ---------- */
-let favs=LS.get('w137-favs',[]).filter(p=>p&&p.id&&isFinite(p.lat)&&isFinite(p.lon));
-let home=LS.get('w137-home',null);if(home&&!isFinite(home.lat))home=null;
+const okP=p=>p&&p.id&&isFinite(p.lat)&&isFinite(p.lon);
+if(LS.get('w137-favs-winter',null)==null){const old=LS.get('w137-favs',[]);LS.set('w137-favs-winter',old);LS.set('w137-favs-summer',old)}
+let season=LS.get('w137-season','winter');if(season!=='summer')season='winter';
+const loadFavs=s=>LS.get('w137-favs-'+s,[]).filter(okP);
+let favs=loadFavs(season);
+const USE_HOME=false; // „Mein Standort“ vorerst aus (Simon 2026-12-10)
+let home=USE_HOME?LS.get('w137-home',null):null;if(home&&!isFinite(home.lat))home=null;
 let homeSt=home?'ok':'wait';
-const saveFavs=()=>LS.set('w137-favs',favs);
+const saveFavs=()=>LS.set('w137-favs-'+season,favs);
 const isFav=p=>favs.some(f=>f.id===p.id);
 const pname=p=>p.id==='here'?(p.n||'Mein Standort'):p.n;
 (function importHash(){
@@ -262,7 +270,7 @@ const pname=p=>p.id==='here'?(p.n||'Mein Standort'):p.n;
 let RAW=LS.get('w137-wx',{});const MODEL={};
 const HV='temperature_2m,precipitation,weather_code,sunshine_duration,is_day',DV='weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunshine_duration';
 function wmo(c){if(c==null)return 'cloud';if(c<=1)return 'sun';if(c===2)return 'partly';if(c===3||c===45||c===48)return 'cloud';if((c>=71&&c<=77)||c===85||c===86)return 'snow';if(c>=95)return 'storm';if(c>=51)return 'rain';return 'cloud'}
-function saveRaw(){const keep={};const ids=new Set(['here',...favs.map(f=>f.id)]);for(const k in RAW)if(ids.has(k))keep[k]=RAW[k];LS.set('w137-wx',keep)}
+function saveRaw(){const keep={};const ids=new Set(['here',...loadFavs('winter').map(f=>f.id),...loadFavs('summer').map(f=>f.id),...favs.map(f=>f.id)]);for(const k in RAW)if(ids.has(k))keep[k]=RAW[k];LS.set('w137-wx',keep)}
 async function fetchWx(places){
   places=places.filter(Boolean);if(!places.length)return;
   const u='https://api.open-meteo.com/v1/forecast?latitude='+places.map(p=>p.lat.toFixed(4)).join(',')+'&longitude='+places.map(p=>p.lon.toFixed(4)).join(',')+
@@ -361,7 +369,7 @@ function phCard(p,isHome,line,sub){
     <div class="rs"><div class="rsb"><em>${sub||''}</em></div></div>${p?delH(p):''}</div>`;
 }
 function favCards(){
-  const list=[{c:home,home:true},...favs.map(c=>({c}))];
+  const list=[...(USE_HOME?[{c:home,home:true}]:[]),...favs.map(c=>({c}))];
   const N=list.map(({c})=>c?now(c):null);
   const series=N.map(n=>n?n.W.days[0].hours.slice(6).concat(n.W.days[1].hours.slice(0,6)):null);
   const smax=Math.max(1.5,...series.filter(Boolean).flat().map(x=>x.mm));
@@ -386,7 +394,7 @@ function favCards(){
         <div class="rst">${[0,6,12,18].map(i=>`<span>${pad(ser[i].h)} Uhr</span>`).join('')}</div>
       </div>
       ${delH(c)}
-    </div>`}).join('')+(favs.length?'':'<p class="empty">Noch keine weiteren Favoriten. Suche oben nach einem Ort und tippe auf den Stern.</p>')+'<div class="pleg">'+PLEG+'</div>'+footNote();
+    </div>`}).join('')+(favs.length?'':'<p class="empty">Noch keine Favoriten in dieser Saison. Suche oben nach einem Ort und tippe auf den Stern.</p>')+'<div class="pleg">'+PLEG+'</div>'+footNote();
 }
 function footNote(){
   const ts=Math.max(0,...[home,...favs].filter(Boolean).map(p=>RAW[p.id]?RAW[p.id].ts:0));
@@ -398,10 +406,11 @@ function results(){
   if(!state.hits.length)return state.searching?'<p class="empty">Suche …</p>':`<p class="empty">Kein Ort gefunden für «${esc(state.q)}».</p>`;
   return state.hits.map(p=>{const cu=state.hitCur[p.id];return `<button class="res" data-a="open" data-c="${esc(p.id)}">${cu?ico(cu.code,cu.night,30):'<span style="width:30px;flex:none"></span>'}<span class="rn"><b>${esc(p.n)} ${isFav(p)?'<span class="star" aria-label="Favorit">★</span>':''}</b><small>${esc(p.c)}</small></span><span class="rt">${cu?cu.t+'°':''}</span></button>`}).join('');
 }
-function listSky(){const n=home&&now(home);return 'linear-gradient(rgba(0,12,30,.38),rgba(0,12,30,.38)),'+(n?sky(n.cur.code,n.night):SKY0)}
+function listSky(){const hp=home||favs[0],n=hp&&now(hp);return 'linear-gradient(rgba(0,12,30,.38),rgba(0,12,30,.38)),'+(n?sky(n.cur.code,n.night):SKY0)}
+function segH(){return `<span class="seg" role="group" aria-label="Saison"><button data-a="season" data-s="winter" class="${season==='winter'?'on':''}" aria-pressed="${season==='winter'}">❄︎ Winter</button><button data-a="season" data-s="summer" class="${season==='summer'?'on':''}" aria-pressed="${season==='summer'}">☀︎ Sommer</button></span>`}
 function vList(){
   return `<div class="scr list${state.edit?' edit':''}" style="--sky:${listSky()}">
-    <div class="lhead">${favs.length?`<button class="lnk" data-a="edit">${state.edit?'Fertig':'Bearbeiten'}</button>`:''}</div>
+    <div class="lhead">${segH()}${favs.length?`<button class="lnk" data-a="edit">${state.edit?'Fertig':'Bearbeiten'}</button>`:''}</div>
     <h1>Weather Ape</h1>
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
     <label class="search">${ICON.mag}<input id="q" type="search" placeholder="Stadt oder Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label>
@@ -452,11 +461,11 @@ function vDesk(){
   const ex=state.extra&&!isFav(state.extra)&&state.extra.id!=='here'?state.extra:null;
   const rows=(ex?[ex]:[]).concat(home?[home]:[]).concat(favs);
   return `<div class="desk" style="--sky:${listSky()}">
-    <div class="lwh dh"><span class="ttl">Weather Ape</span><label class="search dsearch">${ICON.mag}<input id="q" type="search" placeholder="Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label><span class="pleg dleg">${PLEG}</span><span class="sp"></span><button class="rot" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button>${favs.length?'<button class="rot" data-a="edit">Bearbeiten</button>':''}</div>
+    <div class="lwh dh"><span class="ttl">Weather Ape</span>${segH()}<label class="search dsearch">${ICON.mag}<input id="q" type="search" placeholder="Ort suchen" value="${esc(state.q)}" autocomplete="off" enterkeyhint="search"></label><span class="pleg dleg">${PLEG}</span><span class="sp"></span><button class="rot" data-a="d14">${state.d14?'7 Tage':'14 Tage'}</button>${favs.length?'<button class="rot" data-a="edit">Bearbeiten</button>':''}</div>
     <div class="dres" id="res"${state.q.trim()?'':' hidden'}>${state.q.trim()?results():''}</div>
     <p class="warn" id="warn" hidden>Maximal ${MAXF} Favoriten. Entferne zuerst einen Ort.</p>
     ${state.err?'<p class="err" id="err">Keine Verbindung. Es werden die zuletzt geladenen Daten angezeigt.</p>':''}
-    ${home?'':`<p class="dnote">${ICON.loc}${esc(homeMsg())}</p>`}
+    ${home||!USE_HOME?'':`<p class="dnote">${ICON.loc}${esc(homeMsg())}</p>`}
     ${rows.map((p,k)=>dRow(p,k,p===ex)).join('')}
     ${favs.length?'':'<p class="empty">Noch keine Favoriten. Suche oben nach einem Ort und speichere ihn als Favorit.</p>'}
     ${footNote()}
@@ -587,7 +596,7 @@ function refreshView(){
 }
 function go(view,extra){Object.assign(state,{view},extra||{});render(true)}
 async function loadWx(list){try{await fetchWx(list);state.err=false}catch(e){state.err=true}refreshView()}
-function locate(){
+function locate(){if(!USE_HOME)return;
   if(!navigator.geolocation){homeSt=home?'ok':'unsupported';refreshView();return}
   navigator.geolocation.getCurrentPosition(pos=>{
     const lat=pos.coords.latitude,lon=pos.coords.longitude;
@@ -636,6 +645,7 @@ const onClick=e=>{
   const a=b.dataset.a;
   if(a==='unfav'){e.stopPropagation();favs=favs.filter(f=>f.id!==b.dataset.c);saveFavs();if(!favs.length)state.edit=false;render();return}
   if(a==='edit'){state.edit=!state.edit;render();return}
+  if(a==='season'){const ns=b.dataset.s;if(ns===season)return;season=ns;LS.set('w137-season',season);favs=loadFavs(season);state.radarId=null;state.extra=null;if(!favs.length)state.edit=false;render();const st=favs.filter(p=>!RAW[p.id]||Date.now()-RAW[p.id].ts>15*60e3);if(st.length)loadWx(st);return}
   if(a==='dradar'){const p=placeById(b.dataset.c);state.radarId=state.radarId===b.dataset.c?null:b.dataset.c;state.city=state.radarId?p:null;render();return}
   if(a==='dclose'){state.extra=null;render();return}
   if(a==='dfav'){const c=state.extra;if(!c)return;if(favs.length>=MAXF){const w=$('#warn');w.hidden=false;setTimeout(()=>{w.hidden=true},4000);return}favs=[...favs,{id:c.id,n:c.n,c:c.c||'',lat:c.lat,lon:c.lon}];saveFavs();state.extra=null;render();return}
