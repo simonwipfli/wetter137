@@ -250,6 +250,10 @@ const MAXF=15;
 
 /* ---------- Orte ---------- */
 const okP=p=>p&&p.id&&isFinite(p.lat)&&isFinite(p.lon);
+const mk=(n,c,lat,lon)=>({id:'p'+lat.toFixed(3)+','+lon.toFixed(3),n,c,lat,lon});
+const DEF={summer:[mk('Altdorf','Kanton Uri, Schweiz',46.88042,8.64441),mk('Lugano','Kanton Tessin, Schweiz',46.00503,8.95238),mk('Chur','Kanton Graubünden, Schweiz',46.84986,9.53287),mk('Lenzerheide','Kanton Graubünden, Schweiz',46.72857,9.55786),mk('Lac Blanc','Vogesen, Frankreich',48.1307,7.0899),mk('Châtel','Haute-Savoie, Frankreich',46.2647,6.8406)],
+  winter:[mk('Altdorf','Kanton Uri, Schweiz',46.88042,8.64441),mk('Spiringen','Kanton Uri, Schweiz',46.87259,8.73017),mk('Unterschächen','Kanton Uri, Schweiz',46.86246,8.76958),mk('Andermatt','Kanton Uri, Schweiz',46.63565,8.59388)]};
+if(!LS.get('w137-def-v1',false)){LS.set('w137-favs-winter',DEF.winter);LS.set('w137-favs-summer',DEF.summer);LS.set('w137-def-v1',true)}
 if(LS.get('w137-favs-winter',null)==null){const old=LS.get('w137-favs',[]);LS.set('w137-favs-winter',old);LS.set('w137-favs-summer',old)}
 let season=LS.get('w137-season','winter');if(season!=='summer')season='winter';
 const loadFavs=s=>LS.get('w137-favs-'+s,[]).filter(okP);
