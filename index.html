@@ -67,7 +67,7 @@ h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 10px;line-h
 .scr.city .fw{display:flex;flex-direction:column;margin-top:8px;flex:1 0 auto}
 .scr.city .fleg{padding:0 4px}
 .scr.city .ri,.scr.city .leg,.scr.city .rctl{padding:0 4px}
-.five{position:relative;flex:1 0 214px;min-height:214px;cursor:pointer;touch-action:pan-y}
+.five{position:relative;flex:1 0 250px;min-height:250px;cursor:pointer;touch-action:pan-y}
 .five>svg{position:absolute;inset:0;width:100%;height:100%}
 .five text{font-size:12px;fill:#fff;font-weight:500}
 .tip,.selg{transition:opacity .8s ease}
@@ -91,7 +91,7 @@ body.land .fw .hint{display:none}
 .lwh .ttl{font-weight:800;font-size:16px;margin-right:auto;white-space:nowrap}
 .lwi{margin-top:10px;background:rgba(8,24,48,.22);border-radius:14px;padding:8px 6px 4px}
 .lwt{font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;margin:0 6px 2px}
-.lw .five{height:250px;flex:none;min-height:0}
+.lw .five{height:280px;flex:none;min-height:0}
 .del{position:absolute;top:-6px;left:-6px;width:30px;height:30px;border-radius:50%;background:#ff453a;color:#fff;border:2px solid #0b1626;font-size:20px;line-height:1;display:grid;place-items:center;padding:0}
 .res{display:flex;align-items:center;gap:12px;padding:12px 4px;width:100%;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.12);text-align:left;min-height:56px}
 .res .rn{flex:1}
@@ -176,7 +176,7 @@ body{transition:background .3s}
 #app::-webkit-scrollbar{display:none}
 .scr{max-width:520px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 body.land .lw{display:block;position:fixed;inset:0;z-index:30;overflow-y:auto;background:var(--sky);padding:0 max(14px,env(safe-area-inset-right)) 16px max(14px,env(safe-area-inset-left))}
-body.land .lw .five{height:270px}
+body.land .lw .five{height:300px}
 @media(min-width:1100px){body.land .lw .five{height:300px}}
 .fav.ph .rsb{border-bottom:0}
 .fav.ph .rsb em{bottom:auto;top:50%;transform:translateY(-50%);padding:0 6px;line-height:1.35}
@@ -199,7 +199,7 @@ body.land .lw .five{height:270px}
 .desk .lwi{padding:8px 8px 6px}
 .desk .lwt{gap:8px}
 .drw{display:flex;gap:12px;align-items:stretch}
-.desk .five{height:270px;flex:1 1 0;min-height:0}
+.desk .five{height:300px;flex:1 1 0;min-height:0}
 @media(min-height:900px){.desk .five{height:320px}}
 .drw .card{flex:0 0 400px;margin:0;align-self:flex-start}
 .drw:has(.card) .five{height:auto;min-height:270px}
@@ -355,7 +355,7 @@ function favCards(){
       <div class="ft"><span class="big">${cur.t}°</span>${gripH(c)}</div>
       <div class="rs" aria-label="Niederschlag in den nächsten 24 Stunden: ${fmt(tot)} mm">
         <div class="rsh">${tot?`${fmt(tot)} mm · max. ${fmt(pk.mm)} mm/h ${pad(pk.h)} Uhr`:'Kein Niederschlag'}<span style="--lg:linear-gradient(90deg,${lcol(tlo)},${lcol(thi)})">${tlo}° bis ${thi}°</span></div>
-        <div class="rsb">${grid.map(g=>`<b style="top:${(ty(g)/44*100).toFixed(1)}%">${g}°</b>`).join('')}<svg viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true">${grid.map(g=>`<line x1="0" x2="240" y1="${ty(g).toFixed(1)}" y2="${ty(g).toFixed(1)}" stroke="#fff" stroke-opacity="${g===0?.55:.28}" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${[6,12,18].map(i=>`<line x1="${i*10}" x2="${i*10}" y1="0" y2="44" stroke="#fff" stroke-opacity=".25" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${rel>=0?`<line x1="${(rel*10).toFixed(1)}" x2="${(rel*10).toFixed(1)}" y1="0" y2="44" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`:''}${ser.map((x,i)=>x.mm?`<rect x="${i*10+1}" y="${(44-x.mm/smax*44).toFixed(1)}" width="8" height="${(x.mm/smax*44).toFixed(1)}" rx="1.5" fill="${pcol(x.mm)}"/>`:'').join('')}${tg.def?`<defs>${tg.def}</defs>`:''}<path d="${curve(ser.map((x,i)=>[i*10+5,ty(x.tf)]))}" fill="none" stroke="rgba(0,20,50,.3)" stroke-width="4.5" vector-effect="non-scaling-stroke"/><path d="${curve(ser.map((x,i)=>[i*10+5,ty(x.tf)]))}" fill="none" stroke="${tg.stroke}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>
+        <div class="rsb">${grid.map(g=>`<b style="top:${(ty(g)/44*100).toFixed(1)}%">${g}°</b>`).join('')}<svg viewBox="0 0 240 44" preserveAspectRatio="none" aria-hidden="true">${grid.map(g=>`<line x1="0" x2="240" y1="${ty(g).toFixed(1)}" y2="${ty(g).toFixed(1)}" stroke="#fff" stroke-opacity="${g===0?.55:.28}" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${[6,12,18].map(i=>`<line x1="${i*10}" x2="${i*10}" y1="0" y2="44" stroke="#fff" stroke-opacity=".25" stroke-width="1" vector-effect="non-scaling-stroke"/>`).join('')}${rel>=0?`<line x1="${(rel*10).toFixed(1)}" x2="${(rel*10).toFixed(1)}" y1="0" y2="44" stroke="#fff" stroke-width="2" vector-effect="non-scaling-stroke"/>`:''}${ser.map((x,i)=>x.mm?`<rect x="${i*10+2}" y="${(44-x.mm/smax*44).toFixed(1)}" width="6" height="${(x.mm/smax*44).toFixed(1)}" rx="1.5" fill="${pcol(x.mm)}"/>`:'').join('')}${tg.def?`<defs>${tg.def}</defs>`:''}<path d="${curve(ser.map((x,i)=>[i*10+5,ty(x.tf)]))}" fill="none" stroke="rgba(0,20,50,.3)" stroke-width="4.5" vector-effect="non-scaling-stroke"/><path d="${curve(ser.map((x,i)=>[i*10+5,ty(x.tf)]))}" fill="none" stroke="${tg.stroke}" stroke-width="2.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>
         <div class="rst">${[0,6,12,18].map(i=>`<span>${pad(ser[i].h)} Uhr</span>`).join('')}</div>
       </div>
       ${delH(c)}
@@ -446,29 +446,42 @@ function drawGraph(el){
   const c=placeById(el.dataset.c),X5=model(c);if(!X5)return;const D=X5.days,L=X5.L;
   const land=Wd>520,nd=Math.min(land?(state.d14?14:7):3,D.length-1);
   const hs=D[0].hours.slice(6).concat(...D.slice(1,nd).map(d=>d.hours),D[nd].hours.slice(0,6));
-  const n=hs.length,l=26,r=4,t=46,b=36,iw=Wd-l-r,ih=H-t-b,bw=iw/n,X=i=>l+bw*(i+.5);
+  const n=hs.length,l=26,r=4,dw=Wd/nd,small=(Wd-30)/nd<62,t=small?66:80,b=16,iw=Wd-l-r,ih=H-t-b,bw=iw/n,X=i=>l+bw*(i+.5);
   const tlo=Math.min(...hs.map(x=>x.t)),thi=Math.max(...hs.map(x=>x.t)),ga=Math.floor(tlo/10)*10,gb=Math.max(ga+10,Math.ceil(thi/10)*10);
-  const Y=v=>t+4+(1-(v-ga)/(gb-ga))*(ih-8),pm=Math.max(1.5,...hs.map(x=>x.mm));
+  const Y=v=>t+6+(1-(v-ga)/(gb-ga))*(ih-12),pm=Math.max(2,...hs.map(x=>x.mm));
   let g='';
-  for(let v=ga;v<=gb;v+=5)g+=`<line x1="${l}" x2="${Wd-r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="#fff" stroke-opacity="${v===0?.55:v%10?.14:.28}"${v%10?' stroke-dasharray="4 4"':''}/><text x="${l-5}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" opacity=".85">${v}°</text>`;
-  const st=bw*6>=20?6:12;
-  for(let i=0;i<=n;i+=st){const x=(l+bw*i).toFixed(1),mid=i%24===18;g+=`<line x1="${x}" x2="${x}" y1="${t}" y2="${t+ih}" stroke="#fff" stroke-opacity="${mid?.5:.18}"${mid?' stroke-width="1.5"':''}/>`;
-    if(i<n&&bw*st>=22)g+=`<text x="${x}" y="${t+ih+14}" text-anchor="${i?'middle':'start'}" opacity=".75">${pad(hs[i].h)}</text>`}
-  for(let k=0;k<nd;k++){const d=D[k],x=X(6+24*k);g+=`<text x="${x.toFixed(1)}" y="${H-5}" text-anchor="middle" font-weight="700">${k===0?'Heute':DN[d.wd]+' '+d.date+'.'}</text><circle cx="${(x-17).toFixed(1)}" cy="10" r="4" fill="#ffcc00"/><text x="${(x-10).toFixed(1)}" y="14" opacity=".95">${fmt(d.sunh)} h</text>`}
-  const PRI=['sun','partly','cloud','rain','snow','storm'],isz=Math.min(22,bw*st-2);
-  for(let i=0;i<n;i+=st){const blk=hs.slice(i,i+st),code=blk.reduce((a,x)=>PRI.indexOf(x.code)>PRI.indexOf(a)?x.code:a,'sun'),cx=l+bw*(i+st/2);
-    g+=ico(code,hs[Math.min(n-1,i+st/2)].night,isz).replace('<svg class="ic"',`<svg x="${(cx-isz/2).toFixed(1)}" y="${20+(22-isz)/2}"`)}
-  const sunb=hs.map((x,i)=>x.sun>0?`<rect x="${(l+bw*i).toFixed(1)}" y="${t}" width="${(bw+.3).toFixed(2)}" height="${(x.sun*ih*.16).toFixed(1)}" fill="#ffcc00" opacity=".75" rx="1"/>`:'').join('');
-  const bars=hs.map((x,i)=>x.mm>0?`<rect x="${(l+bw*i+bw*.1).toFixed(1)}" y="${(t+ih-x.mm/pm*ih*.55).toFixed(1)}" width="${(bw*.8).toFixed(2)}" height="${(x.mm/pm*ih*.55).toFixed(1)}" fill="${pcol(x.mm)}"/>`:'').join('');
+  // waagrechte Linien: 10er beschriftet, 5er fein gestrichelt
+  for(let v=ga;v<=gb;v+=5){const y=Y(v).toFixed(1);g+=`<line x1="${l}" x2="${Wd-r}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity="${v===0?.45:v%10?.09:.2}"${v%10?' stroke-dasharray="2 4"':''}/>`;if(v%10===0)g+=`<text x="${l-5}" y="${(+y+4).toFixed(1)}" text-anchor="end" font-size="11" opacity=".7">${v}°</text>`}
+  // feine 6-h-Linien und Stundenbeschriftung
+  const st=bw*6>=22?6:12;
+  for(let i=0;i<n;i+=st){if(i%24===18)continue;const x=(l+bw*i).toFixed(1);if(i)g+=`<line x1="${x}" x2="${x}" y1="${t}" y2="${t+ih}" stroke="#fff" stroke-opacity=".07"/>`;
+    if(bw*st>=20)g+=`<text x="${x}" y="${H-3}" text-anchor="${i?'middle':'start'}" font-size="10.5" opacity=".55">${pad(hs[i].h)}</text>`}
+  // Tageskopf und Tagestrennlinien
+  for(let k=0;k<nd;k++){const d=D[k],x0=k?l+bw*(18+24*(k-1)):l,x1=l+bw*Math.min(n,18+24*k),cx=(x0+x1)/2;
+    if(k)g+=`<line x1="${x0.toFixed(1)}" x2="${x0.toFixed(1)}" y1="2" y2="${t+ih}" stroke="#fff" stroke-opacity=".3"/>`;
+    const nm=k===0?'Heute':DN[d.wd]+(nd<=7?' '+d.date+'.':''),isz=small?20:26;
+    g+=`<text x="${cx.toFixed(1)}" y="14" text-anchor="middle" font-size="${small?12:14}" font-weight="700">${nm}</text>`;
+    g+=ico(d.code,false,isz).replace('<svg class="ic"',`<svg x="${(cx-isz/2).toFixed(1)}" y="18"`);
+    const ty=18+isz+13;
+    g+=`<text x="${cx.toFixed(1)}" y="${ty}" text-anchor="middle" font-size="${small?11:13}"><tspan fill="${lcol(d.lo)}">${d.lo}°</tspan><tspan opacity=".5"> | </tspan><tspan fill="${lcol(d.hi)}">${d.hi}°</tspan></text>`;
+    if(!small)g+=`<text x="${cx.toFixed(1)}" y="${ty+13}" text-anchor="middle" font-size="11" opacity=".85"><tspan fill="#ffcc00">●</tspan> ${fmt(d.sunh)} h${d.mm?` <tspan fill="#5ac8fa">●</tspan> ${fmt(d.mm)} mm`:''}</text>`}
+  g+=`<line x1="${l}" x2="${Wd-r}" y1="${t+ih}" y2="${t+ih}" stroke="#fff" stroke-opacity=".35"/>`;
+  // feine Säulen: Sonne von oben, Niederschlag von unten
+  const cw=Math.max(1,bw*.62),co=(bw-cw)/2;
+  const sunb=hs.map((x,i)=>x.sun>0?`<rect x="${(l+bw*i+co).toFixed(2)}" y="${t}" width="${cw.toFixed(2)}" height="${(x.sun*ih*.12).toFixed(1)}" fill="#ffcc00" opacity=".6"/>`:'').join('');
+  const bars=hs.map((x,i)=>x.mm>0?`<rect x="${(l+bw*i+co).toFixed(2)}" y="${(t+ih-x.mm/pm*ih*.5).toFixed(1)}" width="${cw.toFixed(2)}" height="${(x.mm/pm*ih*.5).toFixed(1)}" fill="${pcol(x.mm)}" opacity=".95"/>`:'').join('');
+  // Temperaturkurve mit Band (wird nach hinten breiter)
   const tg=tgrad('tg5'+el.dataset.k,Y(tlo),Y(thi),tlo,thi),pts=hs.map((x,i)=>[X(i),Y(x.tf)]);
+  const u=i=>.35+2.2*i/n,up=hs.map((x,i)=>[X(i),Y(x.tf+u(i))]),dn=hs.map((x,i)=>[X(i),Y(x.tf-u(i))]).reverse();
+  const band=curve(up)+curve(dn).replace(/^M/,'L')+'Z';
   if(el._sel!=null&&el._sel>=n)el._sel=null;
   let selG='',tip='';
   if(el._sel!=null){const i=el._sel,x=hs[i],sx=X(i),k=Math.floor((i+6)/24),dd=D[k];
-    selG=`<g class="selg"><line x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${t}" y2="${t+ih}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${sx.toFixed(1)}" cy="${Y(x.tf).toFixed(1)}" r="5.5" fill="#fff" stroke="${lcol(x.tf)}" stroke-width="3"/>${x.mm?`<rect x="${(l+bw*i-1).toFixed(1)}" y="${(t+ih-x.mm/pm*ih*.55-1).toFixed(1)}" width="${(bw+2).toFixed(1)}" height="${(x.mm/pm*ih*.55+1).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.5"/>`:''}</g>`;
+    selG=`<g class="selg"><line x1="${sx.toFixed(1)}" x2="${sx.toFixed(1)}" y1="${t}" y2="${t+ih}" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/><circle cx="${sx.toFixed(1)}" cy="${Y(x.tf).toFixed(1)}" r="5.5" fill="#fff" stroke="${lcol(x.tf)}" stroke-width="3"/>${x.mm?`<rect x="${(l+bw*i-1).toFixed(1)}" y="${(t+ih-x.mm/pm*ih*.5-1).toFixed(1)}" width="${(bw+2).toFixed(1)}" height="${(x.mm/pm*ih*.5+1).toFixed(1)}" fill="none" stroke="#fff" stroke-width="1.5"/>`:''}</g>`;
     const left=Math.max(4,Math.min(Wd-164,sx-80));
     tip=`<div class="tip" style="left:${left.toFixed(0)}px;top:${t+4}px"><b>${k===0?'Heute':k===1?'Morgen':DN[dd.wd]+' '+dd.date+'.'}, ${pad(x.h)}:00</b><span>${ico(x.code,x.night,18)} ${Math.round(x.tf)}° ${txt(x.code,x.night)}</span><span><i style="background:${x.mm?pcol(x.mm):'transparent'}"></i>${x.mm?fmt(x.mm)+' mm/h':'kein Niederschlag'}</span>${x.sun?`<span><i style="background:#ffcc00"></i>${Math.round(x.sun*60)} Min. Sonne</span>`:''}</div>`}
-  const rel=L.h+L.m/60-6,nowL=rel>=0?`<line x1="${(l+bw*rel).toFixed(1)}" x2="${(l+bw*rel).toFixed(1)}" y1="${t}" y2="${t+ih}" stroke="#fff" stroke-width="2"/>`:'';
-  el.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" aria-label="Temperatur, Niederschlag und Sonnenschein der nächsten ${nd} Tage">${tg.def?`<defs>${tg.def}</defs>`:''}${g}${sunb}${bars}${nowL}<path d="${curve(pts)}" fill="none" stroke="rgba(0,20,50,.3)" stroke-width="5"/><path d="${curve(pts)}" fill="none" stroke="${tg.stroke}" stroke-width="2.6" stroke-linejoin="round"/>${selG}</svg>${tip}`;
+  const rel=L.h+L.m/60-6,nowL=rel>=0?`<line x1="${(l+bw*rel).toFixed(1)}" x2="${(l+bw*rel).toFixed(1)}" y1="${t}" y2="${t+ih}" stroke="#fff" stroke-width="1.5" stroke-opacity=".9"/>`:'';
+  el.innerHTML=`<svg viewBox="0 0 ${Wd} ${H}" aria-label="Temperatur, Niederschlag und Sonnenschein der nächsten ${nd} Tage">${tg.def?`<defs>${tg.def}</defs>`:''}${g}${sunb}${bars}${nowL}<path d="${band}" fill="${tg.stroke}" opacity=".22"/><path d="${curve(pts)}" fill="none" stroke="rgba(0,10,30,.35)" stroke-width="5.5"/><path d="${curve(pts)}" fill="none" stroke="${tg.stroke}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>${selG}</svg>${tip}`;
   el._g={l,bw,n,t,ih};
 }
 const roFive=new ResizeObserver(es=>es.forEach(e=>drawGraph(e.target)));
